@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="拍卡改卷"><meta name="theme-color" content="#ffffff"></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>拍卡改卷</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root{color-scheme:light only;--bg:#F3F5F7;--surface:#FFFFFF;--sunk:#E7EBEF;--ink:#15202B;--ink-2:#44576A;--muted:#6E8296;--line:#DCE2E8;--line-2:#C4CDD6;
+    --accent:#2563C9;--accent-soft:#E3ECFB;--ok:#1E7A4F;--ok-soft:#DFF1E7;--bad:#C03A2B;--bad-soft:#FBE6E3;--warn:#946A12;--warn-soft:#F8EEDA;
+    --c-list:#2563C9;--c-list-soft:#E3ECFB;--c-exam:#0D7C8A;--c-exam-soft:#DAEFF2;--c-scan:#B05410;--c-scan-soft:#FAEADC;--c-res:#B33A6B;--c-res-soft:#FBE4EC;
+    --pa:var(--c-exam);--pa-soft:var(--c-exam-soft)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+  body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  button{font-family:inherit}
+  header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+  .hwrap{max-width:640px;margin:0 auto;padding:10px 14px;display:flex;flex-direction:column;gap:10px}
+  .brand{display:flex;align-items:center;gap:8px}
+  .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#2563C9,#0D7C8A);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:0 0 auto}
+  .brandtxt{font-size:20px;font-weight:800;letter-spacing:.02em}
+  .brandtxt i{font-style:normal;color:var(--accent)}
+  .brandsub{margin-left:auto;font-size:12px;color:var(--muted)}
+  .tabs{display:flex;background:var(--sunk);border-radius:10px;padding:3px}
+  .tabs button{flex:1;border:0;background:transparent;border-radius:7px;padding:7px 4px;font-size:14px;font-weight:500;color:var(--ink-2)}
+  .tabs button.on{background:var(--surface);color:var(--pa);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  main{max-width:640px;margin:0 auto;padding:14px 14px 70px}
+  section.view{display:none}section.view.on{display:block}
+  .ptitle{display:flex;align-items:center;gap:10px;margin:4px 0 6px}
+  .ptitle h1{margin:0;font-size:24px;font-weight:700;border-left:4px solid var(--pa);padding-left:10px;line-height:1.2}
+  .ptitle .sp{flex:1}
+  .psub{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .strip{display:block;background:var(--pa-soft);color:var(--ink-2);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+  .strip b{color:var(--pa)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:16px;font-weight:800;margin:0 0 4px}
+  .card h2 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+  .guide{border:1px solid #F3C7D4;background:#FFF5F8;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+  .guide .gt{display:flex;justify-content:space-between;font-size:12px;color:var(--c-res);font-weight:700}
+  .guide .bar{height:4px;background:#F0D9E1;border-radius:2px;margin:8px 0 10px;overflow:hidden}.guide .bar i{display:block;height:100%;background:#E0608C;border-radius:2px}
+  .guide .steps{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted)}
+  .guide .steps span{display:flex;align-items:center;gap:4px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .guide .steps em{font-style:normal;width:16px;height:16px;border-radius:50%;background:#E7EBEF;color:var(--muted);font-size:10px;display:inline-grid;place-items:center;flex:0 0 auto}
+  .guide .steps span.done em{background:var(--ok);color:#fff}.guide .steps span.cur{color:var(--ink);font-weight:700}.guide .steps span.cur em{background:#1B2A4A;color:#fff}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  input[type=text],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;font-size:15px;background:var(--bg);color:var(--ink);font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent);background:#fff}
+  textarea{min-height:84px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
+  .row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.row>.g{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font-size:14px;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+  .btn.primary{background:var(--pa);border-color:var(--pa);color:#fff;font-weight:600}
+  .btn.navy{background:#1B2A4A;border-color:#1B2A4A;color:#fff;font-weight:600}
+  .btn.danger{color:var(--bad);border-color:#E7B6AE}
+  .btn.block{width:100%;margin-top:10px}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .fileBtn{position:relative;overflow:hidden}
+  .fileBtn input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-2)}
+  .chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.bad{background:var(--bad-soft);color:var(--bad)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.pa{background:var(--pa-soft);color:var(--pa)}
+  /* answer-key sheet */
+  .sheet{background:#fff;border:2px solid #1B2A4A;border-radius:6px;padding:8px 6px;margin-top:10px;font-family:"Noto Sans TC",sans-serif}
+  .sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+  .sheet .qr{display:flex;align-items:center;gap:3px;padding:2px 0}
+  .sheet .qr:nth-child(odd){background:#F3F5F7}
+  .sheet .qn{width:24px;font-size:11px;color:var(--ok);font-weight:700;text-align:right;margin-right:2px;flex:0 0 auto}
+  .sheet .qr.unset .qn{color:var(--muted)}
+  .sheet .o{flex:1;height:20px;border:1.5px solid #1B2A4A;border-radius:4px;background:#fff;font-size:11px;color:#1B2A4A;display:grid;place-items:center;cursor:pointer;user-select:none;padding:0}
+  .sheet .o.sel{background:#1B2A4A;color:#1B2A4A}
+  .sheet .o.sel::after{content:""}
+  .sheet .o:active{transform:scale(.95)}
+  .sheet.readonly .o{pointer-events:none}
+  /* scan */
+  .camwrap{background:#15202B;border-radius:14px;color:#fff;position:relative;min-height:220px;display:grid;place-items:center;overflow:hidden}
+  .camwrap .cnt{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:999px;font-size:12px}
+  .camwrap .big{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:18px 26px;font-size:14px;font-weight:600;color:#fff;cursor:pointer}
+  .camwrap .big .ic{font-size:26px}
+  .camwrap .sub{position:absolute;left:12px;bottom:10px;font-size:12px;opacity:.75}
+  .camwrap.disabled .big{opacity:.4;pointer-events:none}
+  .recent{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .recent .card{margin:0;padding:12px}
+  .recent .lab{font-size:11px;color:var(--muted)}.recent .val{font-size:22px;font-weight:800;line-height:1.2}
+  .scoreline{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .scoreline .num{font-size:40px;font-weight:800;color:var(--pa);line-height:1}
+  .scoreline .lab{font-size:12px;color:var(--muted)}
+  .scoreline .of{font-size:15px;color:var(--ink-2)}
+  canvas#overlay{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;background:#000}
+  .fixgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}
+  .fix{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px}
+  .fix .opts{display:flex;gap:3px;margin-top:4px}
+  .fix .opts button{flex:1;padding:4px 0;border:1px solid var(--line-2);background:#fff;border-radius:5px;font-size:13px;color:var(--ink-2)}
+  .fix .opts button.sel{background:var(--pa);color:#fff;border-color:var(--pa)}
+  details summary{cursor:pointer;color:var(--pa);font-size:13px;font-weight:600;list-style:none}
+  details summary::before{content:"▸ ";font-size:12px}details[open] summary::before{content:"▾ "}
+  /* table */
+  .tbl{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:12px;background:#F8FAFB}
+  tr:last-child td{border-bottom:0}
+  tbody tr:nth-child(even) td{background:#FAFBFC}
+  td.num,th.num{text-align:right}
+  td b{font-weight:800}
+  .bar{height:7px;background:var(--sunk);border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--ok)}
+  .bar i.low{background:var(--bad)}.bar i.mid{background:#D08A1A}
+  .empty{text-align:center;color:var(--muted);padding:26px 0;font-size:13px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15202B;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw}
+  .toast.on{opacity:1}
+  .sitefoot{max-width:640px;margin:0 auto;padding:0 14px 30px;font-size:11px;color:var(--muted);line-height:1.6}
+  .sitefoot b{color:var(--ink-2)}
+  .errbox{border-color:#E7B6AE;background:#FFF8F6}
+  .exlist{display:flex;flex-direction:column;gap:8px}
+  .exitem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;background:#fff}
+  .exitem.on{border-color:var(--pa);box-shadow:0 0 0 2px var(--pa-soft)}
+  .exitem .t{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .exitem .m{font-size:12px;color:var(--muted)}
+  @media (min-width:560px){.recent{grid-template-columns:1fr 1fr 1fr}}
+  /* ---- v2 additions ---- */
+  [hidden]{display:none!important}
+  img{max-width:100%}
+  :root{--c-admin:#5B3FB8;--c-admin-soft:#ECE7F9}
+  body{background:var(--bg);padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+  .hwrap,main,.sitefoot{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{top:env(safe-area-inset-top,0px)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+  .who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .who .av{width:26px;height:26px;border-radius:50%;background:var(--c-admin);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+  .tabs button.admintab{color:var(--c-admin)}
+  .row.top3{align-items:flex-end;flex-wrap:nowrap}
+  .row.top3 .yr{flex:0 0 118px}.row.top3 .sm{flex:0 0 104px}.row.top3 .g{flex:1 1 0;min-width:0}
+  @media (max-width:460px){.row.top3{flex-wrap:wrap}.row.top3 .yr,.row.top3 .sm{flex:1 1 40%}.row.top3 .g{flex:1 1 100%}}
+  .row.top3 label{margin-top:0}
+  .exambtns.mode button.on{background:#1B2A4A;border-color:#1B2A4A}
+  .segs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .seg{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;font-size:14px;color:var(--ink-2);white-space:nowrap}
+  .seg input{width:54px;padding:6px 4px;text-align:center}
+  .seg .x{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:0 6px}
+  .seg.bad input{border-color:var(--bad);background:var(--bad-soft)}
+  .exitem .xdel{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px;border-radius:6px;cursor:pointer;flex:0 0 auto}
+  .exitem .xdel:hover{background:var(--bad-soft);color:var(--bad)}
+  .autorow{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;color:var(--ink);cursor:pointer}
+  .autorow input{width:20px;height:20px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--c-scan)}
+  .autorow small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .netnote{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+  .exambtns{display:flex;gap:6px;flex-wrap:wrap}
+  .exambtns button{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:14px;color:var(--ink-2);cursor:pointer}
+  .exambtns button.on{background:var(--c-exam);border-color:var(--c-exam);color:#fff;font-weight:700}
+  .fname{background:#1B2A4A;color:#fff;border-radius:10px;padding:10px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;margin-top:12px}
+  .fname small{display:block;color:#9FB0C6;font-family:inherit;font-size:11px;margin-bottom:4px}
+  .years{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .years button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:14px;color:var(--ink-2);cursor:pointer}
+  .years button.on{background:var(--pa);border-color:var(--pa);color:#fff;font-weight:700}
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .cls{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);cursor:pointer}
+  .cls.on{border-color:var(--pa);box-shadow:0 0 0 2px var(--pa-soft)}
+  .cls .n{font-weight:800;font-size:16px}
+  .cls .m{font-size:12px;color:var(--muted);margin-top:2px}
+  .cls .m code{background:var(--sunk);padding:0 5px;border-radius:4px;font-size:11px}
+  .cls .cnt{font-size:24px;font-weight:800;color:var(--pa);line-height:1.1;margin-top:4px}
+  .cls .cnt small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+  .gradehead{font-size:13px;color:var(--muted);font-weight:700;margin:12px 0 6px}
+  textarea.paste{min-height:160px;letter-spacing:0;font-size:13px}
+  .scroll.tall{max-height:420px;overflow-y:auto}
+  .scroll.tall th{position:sticky;top:0}
+  tr.err td{background:var(--bad-soft)!important;color:var(--bad)}
+  .sum{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .sum .k{flex:1;min-width:110px;background:var(--bg);border-radius:10px;padding:10px 12px}
+  .sum .k .lab{font-size:11px;color:var(--muted)}.sum .k .val{font-size:22px;font-weight:800;line-height:1.2}
+  .sum .k.bad .val{color:var(--bad)}
+  .modal{position:fixed;inset:0;background:rgba(21,32,43,.45);z-index:20;align-items:center;justify-content:center;padding:20px;display:none}
+  .modal.on{display:flex}
+  .modal .box{background:var(--surface);border-radius:14px;padding:18px;max-width:360px;width:100%}
+  .guide{border-color:var(--line);background:var(--surface)}
+  .guide .bar{background:var(--sunk)}
+  th{background:var(--sunk)}
+  tbody tr:nth-child(even) td{background:transparent}
+  .sheet{background:var(--surface);border-color:var(--ink-2)}
+  .sheet .qr:nth-child(odd){background:var(--bg)}
+  .sheet .o{background:var(--surface);color:var(--ink);border-color:var(--ink-2)}
+  .sheet .o.sel{background:var(--ink);color:var(--ink)}
+  input:focus,select:focus,textarea:focus{background:var(--surface)}
+  .exitem{background:var(--surface)}
+  .fix .opts button{background:var(--surface)}
+  .errbox{border-color:#E7B6AE;background:var(--bad-soft)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  .btn.go{background:var(--c-scan);border-color:var(--c-scan);color:#fff;font-weight:600}
+  .clsrow{display:flex;flex-direction:column;gap:8px;margin-top:4px;border-radius:10px;padding:2px}
+  .clsrow .grade button.on{background:#1B2A4A;border-color:#1B2A4A}
+  .clsrow .cls button{min-width:52px;font-weight:700}
+  .clsrow .cls button.on{background:var(--c-exam);border-color:var(--c-exam)}
+  .clsrow .cls button.on::before{content:"✓ ";font-weight:400}
+  .clssum{font-size:13px;color:var(--ink-2)}
+  .clssum b{color:var(--c-exam)}
+  .clsbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .clsbar .lab{font-size:12px;color:var(--muted);white-space:nowrap}
+  .clsbar .exambtns button.on{background:var(--pa);border-color:var(--pa)}
+  .rlist{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .rlist .r{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--bg);font-size:14px}
+  .rlist .r .seat{font-weight:800;min-width:26px}
+  .rlist .r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rlist .r .sc{font-weight:800;min-width:44px;text-align:right}
+  .rlist .r .sc.none{color:var(--muted);font-weight:400}
+  .rlist .r button{border:1px solid var(--line-2);background:var(--surface);border-radius:6px;padding:3px 8px;font-size:12px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+  .rlist .r button.on{background:var(--warn);border-color:var(--warn);color:#fff}
+  .rlist .r button.on.bad{background:var(--bad);border-color:var(--bad)}
+  .rlist .r .tag{font-size:12px;color:var(--warn);font-weight:700}
+  .rlist .more{font-size:12px;color:var(--muted);padding:4px 8px}
+  @media (max-width:520px){.exitem{flex-wrap:wrap;row-gap:6px}.exitem .t{flex:1 1 100%;white-space:normal}.exitem .m{flex:1}}
+  .req{border-color:var(--bad)!important;background:var(--bad-soft)!important;box-shadow:0 0 0 2px var(--bad-soft)}
+  .sheet.req{border-color:var(--bad)}
+  .formerr{background:var(--bad-soft);color:var(--bad);border:1px solid #E7B6AE;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;margin-top:10px}
+  .autoline{display:flex;gap:10px;align-items:stretch;margin-top:10px}
+  .autoline .autorow{margin-top:0;flex:1;min-width:0}
+  .autoline #scanDone{flex:0 0 auto;align-self:center;padding:10px 14px}
+  .unscan-flash{animation:flash 1.2s ease-out 2}
+  @keyframes flash{0%{box-shadow:0 0 0 3px var(--warn)}100%{box-shadow:0 0 0 0 transparent}}
+  .who .av.master{background:var(--c-scan)}
+  .camwrap .bigrow{display:flex;gap:14px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+  .camwrap .bigrow .big{min-width:132px}
+  .camwrap button.big{font:inherit;font-weight:600;font-size:14px}
+  .live{position:fixed;inset:0;background:#000;z-index:30}
+  .live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .live .lguide{position:absolute;left:7%;right:7%;top:50%;transform:translateY(-50%);aspect-ratio:0.72;max-height:84%;border:2px dashed rgba(255,255,255,.65);border-radius:8px;pointer-events:none}
+  .live .ltop{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
+  .live .lcnt{background:rgba(0,0,0,.55);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px}
+  .live .lx{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+  .live .lstat{position:absolute;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;background:rgba(0,0,0,.6);padding:10px 14px;border-radius:12px;font-size:15px;font-weight:600;line-height:1.4}
+  .live .lstat.ok{background:rgba(30,122,79,.9)}.live .lstat.bad{background:rgba(192,58,43,.9)}
+  .live .lbar{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
+  .live .lbtn{background:#fff;color:#15202B;border:0;padding:12px 24px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer}
+  .live .lflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  .live .lflash.go{animation:lflash .35s ease-out}
+  @keyframes lflash{0%{opacity:.85}100%{opacity:0}}
+</style>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="logo">卡</div><div class="brandtxt">拍卡<i>改卷</i></div>
+      <div class="who" id="who"><span id="whoTxt">讀取中…</span></div></div>
+    <div class="tabs" id="tabs">
+      <button data-v="exam" class="on">試卷</button>
+      <button data-v="scan">掃描</button>
+      <button data-v="result">成績</button>
+      <button data-v="admin" class="admintab" hidden>⚙ 管理</button>
+    </div>
+  </div>
+</header>
+<main>
+
+<div class="guide" id="guide">
+  <div class="gt"><span>新手引導</span><span id="gstep">第 1 步,共 4 步</span></div>
+  <div class="bar"><i id="gbar" style="width:12%"></i></div>
+  <div class="steps" id="gsteps">
+    <span data-s="1"><em>1</em>建立試卷</span><span data-s="2"><em>2</em>設定答案</span><span data-s="3"><em>3</em>拍第一張卡</span><span data-s="4"><em>4</em>看成績</span>
+  </div>
+</div>
+<div class="netnote" id="netnote" hidden></div>
+
+<!-- ============ 試卷 ============ -->
+<section class="view on" id="v-exam" data-pa="exam">
+  <div class="card" id="pwCard" hidden style="margin-bottom:12px">
+    <h2>🔒 名單密碼</h2>
+    <p class="hint" style="margin:4px 0 10px">這個網頁的學生名單有上鎖。輸入管理者給的密碼,這支手機以後就不用再輸入。沒有密碼也能改卷,只是不會對到姓名。</p>
+    <div class="row" style="align-items:center"><input type="password" id="pwIn" placeholder="名單密碼" autocomplete="off" style="flex:1"><button class="btn primary" id="pwBtn">打開名單</button></div>
+  </div>
+  <div class="ptitle"><h1>試卷</h1><span class="sp"></span><button class="btn primary" id="newExam">＋ 新增試卷</button></div>
+  <div class="strip" id="examStrip">→ 先建立一份試卷:選班級、填科目、設定題數與標準答案,才能開始掃描。</div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="chip pa">全部試卷</span><span style="display:flex;align-items:center;gap:8px"><span class="hint" id="examCount" style="margin:0">0 份試卷</span><button type="button" class="btn sm" id="clearCache" title="清掉這份試卷已讀過的卡">清除暫存</button></span></div>
+    <div class="exlist" id="exList" style="margin-top:10px"></div>
+  </div>
+  <div id="examForm">
+    <div class="card">
+      <h2>這次要改的是</h2>
+      <div class="row top3">
+        <div class="yr"><label>學年度</label><select id="exYear"></select></div>
+        <div class="sm"><label>學期</label><select id="exSem"><option value="1">上學期</option><option value="2">下學期</option></select></div>
+        <div class="g"><label>科目名稱(自己輸入)</label><input type="text" id="exSubj" placeholder="例如:機械力學"></div>
+      </div>
+      <label>班級 <small style="font-weight:400;color:var(--muted)">先選年級,再點班別,同一份考卷考幾個班就點幾個</small></label>
+      <div class="clsrow" id="clsRow"><div class="exambtns grade" id="gradeBtns"></div><div class="exambtns cls" id="clsBtns"></div><div class="clssum" id="clsSum"></div></div>
+      <label>考試名稱</label>
+      <div class="exambtns" id="exType"></div>
+      <label>計分方式</label>
+      <div class="exambtns mode" id="exMode"><button type="button" data-m="equal" class="on">每題同分</button><button type="button" data-m="seg">分段配分</button></div>
+      <div id="modeEqual" class="row" style="margin-top:4px">
+        <div class="g"><label>題數(1–100)</label><input type="number" id="exN" min="1" max="100" inputmode="numeric"></div>
+        <div class="g"><label>每題分數(留空=總分 100 平均)</label><input type="number" id="exPts" step="0.5" inputmode="decimal" placeholder="自動"></div>
+      </div>
+      <div id="modeSeg" hidden>
+        <div class="segs" id="segList"></div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="segAdd">＋ 加一段</button><span class="hint" id="segInfo" style="margin:0;flex:1"></span><button type="button" class="btn primary sm" id="segOk">確定</button></div>
+      </div>
+      <div class="fname"><small>試卷名稱 / 匯出檔名</small><span id="fname"></span><small id="fnameSub" style="margin:6px 0 0"></small></div>
+    </div>
+    <div class="card">
+      <h2>設定答案<small>直接點選答案卡上的選項;也可用文字輸入或拍標準答案卡</small></h2>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap">
+        <button class="btn sm fileBtn">📷 掃描標準答案<input type="file" accept="image/*" capture="environment" id="keyPhoto"></button>
+        <button class="btn sm" id="keyText">文字輸入</button>
+        <button class="btn sm" id="keyClear">清空</button>
+      </div>
+      <div id="keyTextWrap" hidden><label>依題序輸入 A–E,可用空白或逗號分隔;也接受 1–5</label><textarea id="exKey" placeholder="BABBC BCADD ..."></textarea></div>
+      <div class="sheet" id="keySheet"></div>
+      <div class="formerr" id="formErr" hidden></div>
+      <div class="foot"><span class="chip" id="keyCount">0/0 題已設定</span><span class="sp" style="flex:1"></span><button class="btn primary" id="saveExam">儲存試卷</button><button class="btn go" id="goScan">開始讀卡 →</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 掃描 ============ -->
+<section class="view" id="v-scan" data-pa="scan">
+  <div class="ptitle"><h1>掃描</h1><span class="sp"></span><select id="scanExamSel" style="width:auto;max-width:55%"></select></div>
+  <div class="clsbar" id="scanCls" hidden><span class="lab">這次讀卡的班級</span><div class="exambtns" id="scanClsBtns"></div></div>
+  <div class="strip">→ 整張卡入鏡、左右黑色定位條清楚、避免反光;拍完立刻顯示成績。</div>
+  <div class="camwrap" id="camwrap">
+    <span class="cnt" id="scanCount">已改 0 張</span>
+    <div class="bigrow"><button type="button" class="big" id="liveBtn" hidden><span class="ic">🎥</span>即時掃描</button><label class="big fileBtn" id="shootBtn"><span class="ic">📷</span>拍答案卡<input type="file" accept="image/*" capture="environment" id="photo"></label><label class="big fileBtn" id="pdfBtn" hidden><span class="ic">📄</span>讀取 PDF<input type="file" accept="application/pdf" multiple id="pdfIn"></label></div>
+    <span class="sub" id="scanHint">也可以 <u id="pickLink" style="cursor:pointer">一次選多張照片</u></span>
+  </div>
+  <input type="file" accept="image/*" multiple id="photos" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+  <div class="live" id="live" hidden>
+    <video id="liveVid" playsinline muted autoplay></video>
+    <div class="lguide"></div>
+    <div class="ltop"><span class="lcnt" id="liveCnt">已改 0 張</span><button type="button" class="lx" id="liveClose">✕ 結束</button></div>
+    <div class="lstat" id="liveStat"></div>
+    <div class="lbar"><button type="button" class="lbtn" id="liveSnap">📸 手動擷取</button></div>
+    <div class="lflash" id="liveFlash"></div>
+  </div>
+  <div class="autoline"><label class="autorow"><input type="checkbox" id="autoSave"><span><b>自動登錄</b><small>座號對到名單、沒有空白或塗兩格、班級相符時,直接登錄並回到拍照;有疑問才停下來給你看。</small></span></label><button type="button" class="btn go" id="scanDone">✓ 讀卡完成</button></div>
+  <div class="recent">
+    <div class="card"><div class="lab">最近登錄</div><div class="val" id="lastName">尚未開始</div></div>
+    <div class="card"><div class="lab">最近得分</div><div class="val" id="lastScore">—</div></div>
+    <div class="card"><div class="lab">目前平均</div><div class="val" id="avgScore">—</div></div>
+  </div>
+  <div class="card" id="recentCard" hidden style="margin-top:12px">
+    <h2>已登錄 <small id="recentInfo"></small></h2>
+    <div class="rlist" id="recentList"></div>
+  </div>
+  <div class="card" id="unscanCard" hidden style="margin-top:12px">
+    <h2>尚未讀卡 <small id="unscanInfo"></small></h2>
+    <div class="rlist" id="unscanList"></div>
+  </div>
+  <div class="card" id="scanResult" hidden style="margin-top:12px">
+    <div class="scoreline"><div><div class="lab">得分</div><div class="num" id="rScore">0</div></div><div class="of"><span id="rCorrect">0</span> 題答對</div>
+      <span class="sp" style="flex:1"></span>
+      <div><div class="lab">座號</div><input type="text" id="rSeat" inputmode="numeric" style="width:72px"></div>
+    </div>
+    <div id="rFlags" style="margin:4px 0 10px"></div>
+    <canvas id="overlay"></canvas>
+    <details id="fixWrap" style="margin-top:10px"><summary>人工修正辨識結果</summary><div class="fixgrid" id="fixGrid"></div></details>
+    <div class="foot"><button class="btn" id="discard">捨棄</button><button class="btn primary" id="saveResult">登錄成績,拍下一張 →</button></div>
+  </div>
+  <div class="card errbox" id="scanError" hidden style="margin-top:12px">
+    <b style="color:var(--bad)">辨識失敗</b>
+    <div id="scanErrMsg" style="margin-top:4px;font-size:14px"></div>
+    <div class="hint">請把整張卡拍進畫面、左右黑色定位條都清楚、盡量拍正、避免反光與陰影。</div>
+    <div class="foot" id="errNextWrap" hidden><button class="btn" id="errNext">跳過這張,繼續下一張 →</button></div>
+  </div>
+</section>
+
+<!-- ============ 成績 ============ -->
+<section class="view" id="v-result" data-pa="res">
+  <div class="ptitle"><h1>成績</h1><span class="sp"></span><select id="resExamSel" style="width:auto;max-width:55%"></select></div>
+  <div class="clsbar" id="resCls" hidden><span class="lab">班級</span><div class="exambtns" id="resClsBtns"></div></div>
+  <div class="strip" id="stats">→ 還沒有成績</div>
+  <div class="tbl"><div class="scroll"><table id="resTable"><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th class="num">得分</th><th class="num">滿分</th><th class="num">答對</th><th>註記 / 錯在哪幾題</th></tr></thead><tbody></tbody></table></div><div class="empty" id="resEmpty">還沒有成績。到「掃描」拍第一張答案卡。</div></div>
+  <div class="foot" style="justify-content:flex-end;margin-bottom:14px">
+    <button class="btn danger" id="clearRes">清空成績</button>
+    <button class="btn" id="copyCsv">複製 CSV</button>
+    <button class="btn primary" id="exportXlsx">⬇ 匯出 Excel</button>
+  </div>
+  <div class="hint" style="margin:-6px 0 12px">成績只存在你這台裝置的瀏覽器裡,管理者看不到;換裝置或清除瀏覽資料就沒了,讀完請當場匯出。電腦會直接下載,手機會跳出分享面板。</div>
+  <div id="exportFallback" class="card" hidden><label>這個環境無法直接下載,請複製 CSV 貼到 Excel:</label><textarea id="csvBox" readonly style="letter-spacing:0"></textarea></div>
+  <div class="card">
+    <h2>各題答對率</h2>
+    <div class="scroll"><table id="itemTable"><thead><tr><th>題</th><th>正解</th><th class="num">答對率</th><th style="width:40%"></th><th>最多錯選</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============ 管理 ============ -->
+<section class="view" id="v-admin" data-pa="admin">
+  <div class="ptitle"><h1>名單管理</h1><span class="sp"></span><span class="chip pa">只有管理者看得到</span></div>
+  <p class="psub">每學年把名條貼進來一次,所有老師建立試卷時就能下拉班級、自動對到姓名。</p>
+  <div class="card">
+    <h2>學年度</h2>
+    <div class="years" id="years"></div>
+    <div class="row" style="margin-top:10px"><div class="g" style="max-width:160px"><input type="number" id="newYear" placeholder="例如 115" inputmode="numeric"></div><button class="btn sm" id="addYear">＋ 新增學年度</button></div>
+    <div class="hint">老師端預設使用最新的學年度;舊學年度保留可查,也可以刪除。</div>
+  </div>
+  <div class="card">
+    <h2>貼入名條 <small>從 Excel 整排複製貼上,網站自動分班</small></h2>
+    <div class="row">
+      <div class="g"><label>欄位順序(照你的 Excel)</label>
+        <select id="colOrder">
+          <option value="sid,cls,seat,name" selected>學號、班級、座號、姓名</option>
+          <option value="cls,seat,name">班級、座號、姓名(沒有學號)</option>
+          <option value="cls,sid,seat,name">班級、學號、座號、姓名</option>
+          <option value="sid,cls,name,seat">學號、班級、姓名、座號</option>
+        </select></div>
+      <div class="g"><label>貼入方式</label>
+        <select id="pasteMode"><option value="replace">取代這個學年度的全部名單</option><option value="merge">只新增或更新貼入的班級</option></select></div>
+    </div>
+    <label>名條(一行一位,欄位間用 Tab 或逗號分隔;直接從 Excel 複製就是 Tab)</label>
+    <textarea id="paste" class="paste" placeholder="11530001	三機械甲	01	王小明
+11530002	三機械甲	02	李小華
+11530101	三機械乙	01	陳大文
+…"></textarea>
+    <div class="foot">
+      <button class="btn sm" id="pasteClear">清空</button>
+      <button class="btn primary" id="pastePreview">解析並預覽 →</button>
+    </div>
+  </div>
+  <div class="card" id="pvCard" hidden>
+    <h2>預覽 <small>確認無誤再儲存</small></h2>
+    <div class="sum">
+      <div class="k"><div class="lab">學生</div><div class="val" id="pvN">0</div></div>
+      <div class="k"><div class="lab">班級</div><div class="val" id="pvC">0</div></div>
+      <div class="k bad" id="pvErrK"><div class="lab">無法解析</div><div class="val" id="pvE">0</div></div>
+    </div>
+    <div class="hint">班級規則:第一個字＝年級(一二三),最後一個字＝班(甲01、乙02、丙03、戊04、己05),中間＝科別。</div>
+    <div class="tbl" style="margin-top:10px"><div class="scroll tall"><table><thead><tr><th>#</th><th>學號</th><th>班級</th><th>年級</th><th>班級代碼</th><th>座號</th><th>姓名</th><th>狀態</th></tr></thead><tbody id="pvBody"></tbody></table></div></div>
+    <div class="foot"><span class="hint">紅色列不會被存入,請回 Excel 修正後重貼。</span><button class="btn primary" id="saveBtn">儲存到 <span id="saveYear"></span> 學年度</button></div>
+  </div>
+  <div class="card">
+    <h2>目前名單 <small id="curInfo"></small></h2>
+    <div id="classArea"></div>
+    <div class="foot">
+      <div class="hint">點班級可展開學生。班級代碼就是電腦卡上「班級」要塗的兩位數。</div>
+      <button class="btn danger sm" id="delYear">刪除這個學年度的名單</button>
+    </div>
+  </div>
+  <div class="card" id="masterCard" hidden>
+    <h2>管理者版 <small>這台電腦專用</small></h2>
+    <p class="hint" style="margin:4px 0 10px">你現在開的是管理者版:名單包在檔案裡,可以讀 PDF。這裡貼的名單只存在這台電腦,線上名單要到線上版的管理分頁貼。下面兩顆按鈕會用目前的名單產生要發給大家的檔案。</p>
+    <div class="foot"><span class="hint">線上版原始檔(交給 Claude 發布):拍卡改卷 V<span id="verTxt"></span>.html</span><button class="btn" id="exportOnline">⬇ 匯出線上版</button></div>
+    <div class="foot" style="margin-top:10px;flex-wrap:wrap"><span class="hint">GitHub 網頁版(index.html):名單用密碼上鎖後包進去,老師第一次開輸入一次密碼。</span><input type="text" id="ghPw" placeholder="名單密碼(至少 4 字)" autocomplete="off" style="width:170px"><button class="btn navy" id="exportGithub">⬇ 匯出 GitHub 版</button></div>
+  </div>
+  <div class="card">
+    <h2>離線版 <small>給不登入 Claude 的老師,每學年發一次</small></h2>
+    <p class="hint" style="margin:4px 0 10px">會產生一個把 <b id="offYear">—</b> 學年度名單包在裡面的 HTML 檔。老師存到手機或電腦,離線也能拍卡改卷;名單固定在檔案裡,你改了名單要重新發一次。</p>
+    <div class="foot"><span class="hint">檔名:拍卡改卷(離線版) <span id="offYear2">—</span>學年度.html</span><button class="btn navy" id="exportOffline">⬇ 匯出離線版</button></div>
+  </div>
+  <div class="card" id="detailCard" hidden>
+    <h2 id="detailTitle"></h2>
+    <div class="tbl"><div class="scroll tall"><table><thead><tr><th>座號</th><th>學號</th><th>姓名</th></tr></thead><tbody id="detailBody"></tbody></table></div></div>
+  </div>
+</section>
+</main>
+<div class="sitefoot"><b>拍卡改卷</b> v2.6 · 照片只在你的裝置裡辨識,不會上傳;試卷與成績存在你的裝置,名單由管理者維護在 Claude 上。<br>相容政高 OC1000502-100 電腦閱卷答案卡(100 題,A–E)。</div>
+<script type="application/json" id="rosterEmbed">{"year": 115, "enc": {"salt": "RFWJ0sLQizI67KKljD4B0w==", "iv": "hyLmbEr76w2nz+AS", "ct": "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"}, "made": 1796084010879}</script>
+<div class="toast" id="toast"></div>
+<div id="modal" class="modal">
+  <div class="box">
+    <div id="modalMsg" style="font-size:15px;line-height:1.5"></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="modalNo">取消</button><button class="btn navy" id="modalYes">確定</button></div>
+  </div>
+</div>
+
+<script>
+// OMR core for the 政高 OC1000502-100 answer card (100 questions, 4 columns x 25, A-E).
+// Input: RGBA pixels (Uint8ClampedArray/Uint8Array), width, height.
+//  - red channel: red print drops out; only pencil + black timing marks remain -> marks & fill
+//  - green channel: red print is dark -> printed bubble boxes, used to snap cell positions
+(function (root) {
+  'use strict';
+
+  const Q_T = [];
+  for (let c = 0; c < 4; c++) for (let o = 0; o < 5; o++) Q_T.push([0.0848, 0.3221, 0.5562, 0.7876][c] + o * 0.03905);
+  const DIGIT_T = []; for (let d = 0; d < 10; d++) DIGIT_T.push(0.1649 + d * 0.03925);
+  const GRADE_T = [0.2046, 0.2443, 0.2837];
+  const OPTS = 'ABCDE';
+
+  function channel(data, W, H, k) { const o = new Uint8Array(W * H); for (let i = 0, j = k; i < W * H; i++, j += 4) o[i] = data[j]; return o; }
+
+  function boxBlurBg(src, W, H, rad) {
+    const iw = W + 1, ii = new Float64Array((W + 1) * (H + 1));
+    for (let y = 1; y <= H; y++) { let rs = 0; for (let x = 1; x <= W; x++) { rs += src[(y - 1) * W + (x - 1)]; ii[y * iw + x] = ii[(y - 1) * iw + x] + rs; } }
+    const out = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const y0 = Math.max(0, y - rad), y1 = Math.min(H, y + rad + 1);
+      for (let x = 0; x < W; x++) {
+        const x0 = Math.max(0, x - rad), x1 = Math.min(W, x + rad + 1);
+        out[y * W + x] = (ii[y1 * iw + x1] - ii[y0 * iw + x1] - ii[y1 * iw + x0] + ii[y0 * iw + x0]) / ((y1 - y0) * (x1 - x0));
+      }
+    }
+    return out;
+  }
+
+  function dilate(mask, W, H) {
+    const o = new Uint8Array(W * H);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      if (mask[i] || mask[i - 1] || mask[i + 1] || mask[i - W] || mask[i + W]) o[i] = 1;
+    }
+    return o;
+  }
+
+  // connected components (8-neighbour); returns bboxes with area, filtered by caller
+  function components(mask, W, H, accept) {
+    const lab = new Int32Array(W * H), stack = new Int32Array(W * H), comps = [];
+    let id = 0;
+    for (let i = 0; i < W * H; i++) {
+      if (!mask[i] || lab[i]) continue;
+      id++; let sp = 0; stack[sp++] = i; lab[i] = id;
+      let minx = W, maxx = 0, miny = H, maxy = 0, area = 0;
+      while (sp) {
+        const p = stack[--sp]; const x = p % W, y = (p - x) / W; area++;
+        if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+        if (x > 0) { if (mask[p - 1] && !lab[p - 1]) { lab[p - 1] = id; stack[sp++] = p - 1; }
+          if (y > 0 && mask[p - W - 1] && !lab[p - W - 1]) { lab[p - W - 1] = id; stack[sp++] = p - W - 1; }
+          if (y < H - 1 && mask[p + W - 1] && !lab[p + W - 1]) { lab[p + W - 1] = id; stack[sp++] = p + W - 1; } }
+        if (x < W - 1) { if (mask[p + 1] && !lab[p + 1]) { lab[p + 1] = id; stack[sp++] = p + 1; }
+          if (y > 0 && mask[p - W + 1] && !lab[p - W + 1]) { lab[p - W + 1] = id; stack[sp++] = p - W + 1; }
+          if (y < H - 1 && mask[p + W + 1] && !lab[p + W + 1]) { lab[p + W + 1] = id; stack[sp++] = p + W + 1; } }
+        if (y > 0 && mask[p - W] && !lab[p - W]) { lab[p - W] = id; stack[sp++] = p - W; }
+        if (y < H - 1 && mask[p + W] && !lab[p + W]) { lab[p + W] = id; stack[sp++] = p + W; }
+      }
+      const w = maxx - minx + 1, h = maxy - miny + 1;
+      const c = { x: minx + w / 2, y: miny + h / 2, w, h, area };
+      if (accept(c)) comps.push(c);
+    }
+    return comps;
+  }
+
+  function fitColumn(c, W) {
+    if (c.length < 5) return [];
+    // RANSAC: line through two marks with the most inliers, then refine by least squares
+    const tol = 0.008 * W; let best = [], n = c.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const dy = c[j].y - c[i].y; if (Math.abs(dy) < W * 0.05) continue;
+      const a = (c[j].x - c[i].x) / dy, b = c[i].x - a * c[i].y;
+      if (Math.abs(a) > 0.35) continue; // more than ~20° tilt is not a column
+      const inl = c.filter(p => Math.abs(p.x - (a * p.y + b)) < tol);
+      if (inl.length > best.length) best = inl;
+    }
+    let sel = best;
+    for (let it = 0; it < 3 && sel.length >= 3; it++) {
+      let sy = 0, sx = 0, syy = 0, sxy = 0, n = sel.length;
+      for (const p of sel) { sy += p.y; sx += p.x; syy += p.y * p.y; sxy += p.x * p.y; }
+      const a = (n * sxy - sx * sy) / (n * syy - sy * sy || 1), b = (sx - a * sy) / n;
+      sel = c.filter(p => Math.abs(p.x - (a * p.y + b)) < 0.008 * W);
+    }
+    return sel.sort((p, q) => p.y - q.y);
+  }
+
+  // --- small projective-geometry helpers (3x3 row-major) ---
+  function squareToQuad(q) {
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+    const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    let g = 0, h = 0;
+    if (dx3 !== 0 || dy3 !== 0) { const det = dx1 * dy2 - dx2 * dy1; g = (dx3 * dy2 - dx2 * dy3) / det; h = (dx1 * dy3 - dx3 * dy1) / det; }
+    return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1];
+  }
+  function invert3(m) {
+    const [a, b, c, d, e, f, g, h, i] = m;
+    const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+    return [A / det, -(b * i - c * h) / det, (b * f - c * e) / det, B / det, (a * i - c * g) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g) / det, (a * e - b * d) / det];
+  }
+  function mul3(m, n) { const o = new Array(9); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o[r * 3 + c] = m[r * 3] * n[c] + m[r * 3 + 1] * n[3 + c] + m[r * 3 + 2] * n[6 + c]; return o; }
+  function homography(src, dst) { return mul3(squareToQuad(dst), invert3(squareToQuad(src))); }
+  function apply(m, x, y) { const w = m[6] * x + m[7] * y + m[8]; return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w]; }
+
+  function sample(src, bg, W, H, cx, cy, hx, hy) {
+    let s = 0, b = 0, n = 0;
+    const x0 = Math.max(0, Math.round(cx - hx)), x1 = Math.min(W - 1, Math.round(cx + hx));
+    const y0 = Math.max(0, Math.round(cy - hy)), y1 = Math.min(H - 1, Math.round(cy + hy));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { s += src[y * W + x]; b += bg[y * W + x]; n++; }
+    return n ? 1 - (s / n) / (b / n) : 0;
+  }
+
+  function detect(data, W, H, opts) {
+    opts = opts || {};
+    const FILL = opts.fill ?? 0.30, FAINT = opts.faint ?? 0.15;
+    const red = channel(data, W, H, 0), grn = channel(data, W, H, 1);
+    const bgR = boxBlurBg(red, W, H, Math.round(W / 30));
+
+    // --- timing marks (red channel) ---
+    const maskR = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) maskR[i] = red[i] < 0.55 * bgR[i] ? 1 : 0;
+    const marks = components(maskR, W, H, c => c.w >= W * 0.008 && c.w <= W * 0.055 && c.h >= H * 0.0025 && c.h <= H * 0.02 && c.w / c.h >= 1.6 && c.w / c.h <= 5 && c.area >= 0.6 * c.w * c.h);
+    if (marks.length < 40) return { ok: false, error: '找不到定位條,請把整張答案卡拍進畫面並避免反光' };
+    const xs = marks.map(p => p.x).sort((a, b) => a - b); const mid = xs[xs.length >> 1];
+    const L = fitColumn(marks.filter(p => p.x < mid), W), R = fitColumn(marks.filter(p => p.x >= mid), W);
+    if (L.length < 32 || R.length < 32) return { ok: false, error: `定位條不完整(左 ${L.length}、右 ${R.length},需各 32),請確認左右黑色定位條都清楚入鏡` };
+    // Pair left/right marks by index: both columns end with the same 32 rows (7 header + 25
+    // question rows). Rotation shifts one column by a constant, so choose the alignment whose
+    // (r.y - l.y) differences are the most consistent.
+    let rows = null, bestSpread = 1e9;
+    for (let sl = 0; sl <= L.length - 32; sl++) for (let sr = 0; sr <= R.length - 32; sr++) {
+      const Ls = L.slice(L.length - 32 - sl, L.length - sl), Rs = R.slice(R.length - 32 - sr, R.length - sr);
+      // differences vary linearly with index under rotation + perspective; score the residual
+      const diffs = Ls.map((l, i) => Rs[i].y - l.y); const m = diffs.length;
+      let sx = 0, sy = 0, sxx = 0, sxy = 0; diffs.forEach((d, i) => { sx += i; sy += d; sxx += i * i; sxy += i * d; });
+      const a = (m * sxy - sx * sy) / (m * sxx - sx * sx), b = (sy - a * sx) / m;
+      const res = diffs.map((d, i) => d - (a * i + b)); const spread = Math.max(...res) - Math.min(...res);
+      if (spread < bestSpread) { bestSpread = spread; rows = Ls.map((l, i) => ({ l, r: Rs[i] })); }
+    }
+    const pitch0 = (rows[31].l.y - rows[7].l.y) / 24;
+    if (bestSpread > 0.5 * pitch0) return { ok: false, error: '定位條配對失敗,請把答案卡放平、拍正後重拍' };
+    for (let i = 8; i < 32; i++) { const d = rows[i].l.y - rows[i - 1].l.y; if (d < 0.7 * pitch0 || d > 1.3 * pitch0) return { ok: false, error: '定位條間距異常(可能有遮擋或反光),請重拍' }; }
+    const pitch = (rows[31].r.y - rows[7].r.y) / 24;
+    const rowLen = Math.hypot(rows[8].r.x - rows[8].l.x, rows[8].r.y - rows[8].l.y);
+    const bw = rowLen * 0.026, bh = pitch * 0.30;          // printed bubble size
+    const hx = bw * 0.33, hy = bh * 0.3;                   // sampling half-size
+
+    // --- printed bubble boxes (green channel) for snapping ---
+    const bgG = boxBlurBg(grn, W, H, Math.round(W / 50));
+    let maskG = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) maskG[i] = grn[i] < 0.8 * bgG[i] ? 1 : 0;
+    maskG = dilate(maskG, W, H);
+    const boxes = components(maskG, W, H, c => c.w >= bw * 0.6 && c.w <= bw * 1.6 && c.h >= bh * 0.5 && c.h <= bh * 1.8 && c.w / c.h >= 1.3 && c.w / c.h <= 4);
+    // grid index for fast lookup
+    const cs = Math.max(8, Math.round(pitch)); const grid = new Map();
+    for (const b of boxes) { const k = ((b.x / cs) | 0) + ',' + ((b.y / cs) | 0); (grid.get(k) || grid.set(k, []).get(k)).push(b); }
+    function nearestBox(x, y) {
+      let best = null, bd = 1e9; const gx = (x / cs) | 0, gy = (y / cs) | 0;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const arr = grid.get((gx + i) + ',' + (gy + j)); if (!arr) continue;
+        for (const b of arr) { const dx = Math.abs(b.x - x), dy = Math.abs(b.y - y); if (dx < bw * 0.55 && dy < pitch * 0.45) { const d = dx + dy; if (d < bd) { bd = d; best = b; } } }
+      }
+      return best;
+    }
+
+    // Perspective: map the quad of the 4 extreme marks to a rectangle; fractions along a row
+    // are measured in that rectified space, then mapped back to the photo.
+    const Hm = homography([[rows[0].l.x, rows[0].l.y], [rows[0].r.x, rows[0].r.y], [rows[31].r.x, rows[31].r.y], [rows[31].l.x, rows[31].l.y]],
+                          [[0, 0], [1000, 0], [1000, 1000], [0, 1000]]);
+    const Hi = invert3(Hm);
+    const fwd = (x, y) => apply(Hm, x, y), back = (x, y) => apply(Hi, x, y);
+    const pt = (row, t) => { const a = fwd(row.l.x, row.l.y), b = fwd(row.r.x, row.r.y); return back(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])); };
+    function readRow(row, ts) {
+      const cells = ts.map(t => { const [x, y] = pt(row, t); const b = nearestBox(x, y); return { px: x, py: y, x: b ? b.x : x, y: b ? b.y : y, snapped: !!b }; });
+      // cells not snapped: borrow the offset of nearby snapped cells (same group of 5)
+      for (let g = 0; g < cells.length; g += 5) {
+        const grp = cells.slice(g, g + 5), sn = grp.filter(c => c.snapped);
+        if (sn.length) { const dy = sn.reduce((s, c) => s + (c.y - c.py), 0) / sn.length; grp.forEach(c => { if (!c.snapped) c.y = c.py + dy; }); }
+      }
+      cells.forEach(c => { c.d = sample(red, bgR, W, H, c.x, c.y, hx, hy); });
+      return cells;
+    }
+    function pick(cells, labels) {
+      const filled = [], faint = [];
+      cells.forEach((c, i) => { if (c.d >= FILL) filled.push(i); else if (c.d >= FAINT) faint.push(i); });
+      return { value: filled.length === 1 ? labels[filled[0]] : null, filled: filled.map(i => labels[i]), faint: faint.map(i => labels[i]), cells };
+    }
+    const grade = pick(readRow(rows[0], GRADE_T), ['1', '2', '3']);
+    const dig = i => pick(readRow(rows[i], DIGIT_T), '0123456789'.split(''));
+    const cls = [dig(1), dig(2)], seat = [dig(3), dig(4)], subj = [dig(5), dig(6)];
+    const join2 = p => (p[0].value !== null && p[1].value !== null) ? p[0].value + p[1].value : null;
+    const answers = new Array(101);
+    for (let i = 0; i < 25; i++) {
+      const cells = readRow(rows[7 + i], Q_T);
+      for (let c = 0; c < 4; c++) answers[i + 1 + c * 25] = pick(cells.slice(c * 5, c * 5 + 5), OPTS.split(''));
+    }
+    return {
+      ok: true, pitch, rowLen, bw, bh, marks: { left: L, right: R }, boxes: boxes.length,
+      header: { grade: grade.value, cls: join2(cls), seat: join2(seat), subj: join2(subj), raw: { grade, cls, seat, subj } },
+      answers
+    };
+  }
+
+  const api = { detect, Q_T, DIGIT_T, GRADE_T };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OMR = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// Minimal .xlsx writer (no dependencies): sheets of arrays -> ArrayBuffer (stored ZIP).
+const MiniXLSX = (() => {
+  const enc = new TextEncoder();
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function col(n) { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - 1 - m) / 26; } return s; }
+  function sheetXml(rows) {
+    let out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+    rows.forEach((r, ri) => {
+      out += '<row r="' + (ri + 1) + '">';
+      r.forEach((v, ci) => {
+        if (v === null || v === undefined || v === '') return;
+        const ref = col(ci) + (ri + 1);
+        if (typeof v === 'number' && isFinite(v)) out += '<c r="' + ref + '"><v>' + v + '</v></c>';
+        else out += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xml(v) + '</t></is></c>';
+      });
+      out += '</row>';
+    });
+    return out + '</sheetData></worksheet>';
+  }
+  function zip(files) { // files: [{name, data:Uint8Array}] -> ArrayBuffer, stored (no compression)
+    const parts = [], central = []; let off = 0;
+    const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    const u16 = (b, o, v) => { b[o] = v & 255; b[o + 1] = (v >>> 8) & 255; }, u32 = (b, o, v) => { u16(b, o, v & 0xFFFF); u16(b, o + 2, (v >>> 16) & 0xFFFF); };
+    for (const f of files) {
+      const name = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
+      const lh = new Uint8Array(30 + name.length); u32(lh, 0, 0x04034b50); u16(lh, 4, 20); u16(lh, 6, 0x0800); u16(lh, 8, 0); u16(lh, 10, dt); u16(lh, 12, dd); u32(lh, 14, crc); u32(lh, 18, n); u32(lh, 22, n); u16(lh, 26, name.length); u16(lh, 28, 0); lh.set(name, 30);
+      const ch = new Uint8Array(46 + name.length); u32(ch, 0, 0x02014b50); u16(ch, 4, 20); u16(ch, 6, 20); u16(ch, 8, 0x0800); u16(ch, 10, 0); u16(ch, 12, dt); u16(ch, 14, dd); u32(ch, 16, crc); u32(ch, 20, n); u32(ch, 24, n); u16(ch, 28, name.length); u16(ch, 30, 0); u16(ch, 32, 0); u16(ch, 34, 0); u16(ch, 36, 0); u32(ch, 38, 0); u32(ch, 42, off); ch.set(name, 46);
+      parts.push(lh, f.data); central.push(ch); off += lh.length + n;
+    }
+    const cdLen = central.reduce((s, c) => s + c.length, 0);
+    const end = new Uint8Array(22); u32(end, 0, 0x06054b50); u16(end, 8, files.length); u16(end, 10, files.length); u32(end, 12, cdLen); u32(end, 16, off); u16(end, 20, 0);
+    const total = off + cdLen + 22, out = new Uint8Array(total); let p = 0;
+    for (const b of parts) { out.set(b, p); p += b.length; } for (const b of central) { out.set(b, p); p += b.length; } out.set(end, p);
+    return out.buffer;
+  }
+  function write(sheets) { // [{name, rows}]
+    const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>';
+    const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+      sheets.map((s, i) => '<sheet name="' + xml(s.name.slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>';
+    const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '</Relationships>';
+    const files = [{ name: '[Content_Types].xml', data: enc.encode(ct) }, { name: '_rels/.rels', data: enc.encode(rels) }, { name: 'xl/workbook.xml', data: enc.encode(wb) }, { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) }];
+    sheets.forEach((s, i) => files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: enc.encode(sheetXml(s.rows)) }));
+    return zip(files);
+  }
+
+  // ---- reader: first sheet -> array of arrays (supports stored & deflate entries via DecompressionStream) ----
+  async function unzip(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf); const files = {};
+    let eocd = -1; for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('不是有效的 xlsx');
+    const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+    for (let k = 0; k < n; k++) {
+      const method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+      const lnl = dv.getUint16(lho + 26, true), lel = dv.getUint16(lho + 28, true); const data = u8.subarray(lho + 30 + lnl + lel, lho + 30 + lnl + lel + csz);
+      files[name] = { method, data }; p += 46 + nl + el + cl;
+    }
+    const out = {};
+    for (const name in files) { const f = files[name]; if (f.method === 0) out[name] = f.data; else if (f.method === 8) { const ds = new DecompressionStream('deflate-raw'); const w = ds.writable.getWriter(); w.write(f.data); w.close(); out[name] = new Uint8Array(await new Response(ds.readable).arrayBuffer()); } }
+    return out;
+  }
+  const unx = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, d) => String.fromCharCode(+d)).replace(/&amp;/g, '&');
+  async function readFirstSheet(buf) {
+    const z = await unzip(buf), td = new TextDecoder();
+    const txt = n => z[n] ? td.decode(z[n]) : '';
+    const wb = txt('xl/workbook.xml'); const rid = (wb.match(/<sheet [^>]*r:id="([^"]+)"/) || [])[1];
+    const rels = txt('xl/_rels/workbook.xml.rels'); let target = rid && (rels.match(new RegExp('Id="' + rid + '"[^>]*Target="([^"]+)"')) || rels.match(new RegExp('Target="([^"]+)"[^>]*Id="' + rid + '"')) || [])[1];
+    if (!target) target = 'worksheets/sheet1.xml'; target = target.replace(/^\/?xl\//, '').replace(/^\//, '');
+    const sheet = txt('xl/' + target); if (!sheet) throw new Error('找不到工作表');
+    const ss = []; const sst = txt('xl/sharedStrings.xml'); if (sst) for (const m of sst.matchAll(/<si>([\s\S]*?)<\/si>/g)) ss.push(unx((m[1].match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join('')));
+    const rows = [];
+    for (const rm of sheet.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row = [];
+      for (const cm of rm[1].matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        let ci = 0; for (const ch of cm[1]) ci = ci * 26 + (ch.charCodeAt(0) - 64); ci--;
+        const attrs = cm[2] || '', inner = cm[3] || ''; const t = (attrs.match(/t="(\w+)"/) || [])[1]; let v = '';
+        if (t === 's') { const i = +(inner.match(/<v>(\d+)<\/v>/) || [])[1]; v = ss[i] ?? ''; }
+        else if (t === 'inlineStr') v = unx((inner.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map(x => x.replace(/<[^>]+>/g, '')).join(''));
+        else { const vv = (inner.match(/<v>([\s\S]*?)<\/v>/) || [])[1]; v = vv === undefined ? '' : unx(vv); }
+        row[ci] = v;
+      }
+      rows.push(Array.from(row, x => x === undefined ? '' : x));
+    }
+    return rows;
+  }
+  return { write, readFirstSheet };
+})();
+if (typeof module !== 'undefined') module.exports = MiniXLSX;
+
+</script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const OPT='ABCDE';
+const KEY='omr-grader-v2', RKEY='omr-roster-cache-v2', VERSION='2.6';
+const PDFLIB=!!document.getElementById('pdfLib'), MASTER=PDFLIB;
+const CAM=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext);
+const GRADE={'一':1,'二':2,'三':3,'1':1,'2':2,'3':3};
+const CLSCODE={'甲':'01','乙':'02','丙':'03','戊':'04','己':'05'};
+const EXAM_TYPES=['第一次期中考','第二次期中考','期末考','平時小考','學業競試'];
+function defaultSem(d){d=d||new Date();const m=d.getMonth()+1;return (m>=2&&m<=7)?'2':'1';} // 2/1–7/31 下學期,其餘 上學期
+let S={exams:[],results:{},cur:null};
+try{const j=localStorage.getItem(KEY); if(j) S=Object.assign(S,JSON.parse(j));}catch(e){}
+S.exams.forEach(e=>{if(e.sem==='上')e.sem='1';if(e.sem==='下')e.sem='2';if(!Array.isArray(e.classes))e.classes=e.classKey?[e.classKey]:[];(S.results[e.id]||[]).forEach(r=>{if(r.cls==null)r.cls=e.classes[0]||'';if(r.note==null)r.note='';});});
+let R={years:{}}; // roster: years[y] = {classes:{key:{grade,dept,cls,code,students:[{seat,sid,name}]}}}
+try{const j=localStorage.getItem(RKEY); if(j) R=Object.assign(R,JSON.parse(j));}catch(e){}
+let db=null, user=null, isOwner=false, dbReady=false, EMBED=null;
+try{const el=document.getElementById('rosterEmbed');const v=el&&JSON.parse(el.textContent||'null');if(v&&v.enc){EMBED=v;R={years:{}};}else if(v&&v.years){EMBED=v;R={years:v.years};
+  if(MASTER){const j=localStorage.getItem(RKEY);const c=j&&JSON.parse(j);if(c&&c.base===v.made&&c.years)R={years:c.years};}}}catch(e){}
+const GITHUB=!!(EMBED&&EMBED.enc);let LOCKED=GITHUB;
+// ---------- roster encryption (GitHub 版) ----------
+const PWKEY='omr-roster-pw';
+const b64d=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+const b64e=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s);};
+async function deriveKey(pw,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encryptJson(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await deriveKey(pw,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));return{salt:b64e(salt),iv:b64e(iv),ct:b64e(new Uint8Array(ct))};}
+async function decryptJson(e,pw){const k=await deriveKey(pw,b64d(e.salt));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(e.iv)},k,b64d(e.ct));return JSON.parse(new TextDecoder().decode(pt));}
+async function unlockRoster(pw,quiet){if(!GITHUB)return true;if(!(crypto&&crypto.subtle)){toast('這個瀏覽器不支援解密,請改用 Safari 或 Chrome');return false;}
+  try{const yrs=await decryptJson(EMBED.enc,pw);R={years:yrs};LOCKED=false;try{localStorage.setItem(PWKEY,pw);}catch(e){}$('#pwCard').hidden=true;setWho('網頁版 · '+EMBED.year+' 學年度名單');
+    const v=$$('.tabs button').find(x=>x.classList.contains('on'));if(v)show(v.dataset.v);if(!quiet)toast('名單已打開');return true;}
+  catch(err){if(!quiet)toast('密碼不對,名單打不開');return false;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('儲存失敗:瀏覽器空間不足或禁用儲存');}}
+function cacheRoster(){try{localStorage.setItem(RKEY,JSON.stringify({years:R.years,base:EMBED?EMBED.made:0}));}catch(e){}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
+function confirmBox(msg){return new Promise(res=>{const m=$('#modal');$('#modalMsg').textContent=msg;m.classList.add('on');const done=v=>{m.classList.remove('on');res(v);};$('#modalYes').onclick=()=>done(true);$('#modalNo').onclick=()=>done(false);});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function curExam(){return S.exams.find(e=>e.id===S.cur)||null;}
+function results(){if(!S.cur)return[];return S.results[S.cur]||(S.results[S.cur]=[]);}
+const round1=v=>Math.round(v*10+1e-9)/10;
+function qpts(ex,q){if(ex.mode==='seg'){const s=(ex.segs||[]).find(s=>q>=s.from&&q<=s.to);return s?Number(s.pts)||0:0;}return ex.pts?Number(ex.pts):100/ex.n;}
+function fullScore(ex){let t=0;for(let q=1;q<=ex.n;q++)t+=qpts(ex,q);return round1(t);}
+function segsOk(segs,n){if(!segs.length)return false;let expect=1;for(const s of segs){if(!(s.from===expect&&s.to>=s.from&&s.to<=100&&Number(s.pts)>0))return false;expect=s.to+1;}return expect-1===n;}
+function parseKey(txt){const out=[];for(const ch of (txt||'').toUpperCase()){if('ABCDE'.includes(ch))out.push(ch);else if('12345'.includes(ch))out.push(OPT[+ch-1]);else if(ch==='?'||ch==='-')out.push('');}return out;}
+
+// ---------- roster helpers ----------
+function parseClass(txt){const s=String(txt||'').trim().replace(/\s+/g,'').replace(/年|班$/g,'');if(s.length<2)return null;const g=GRADE[s[0]];const c=s[s.length-1];const code=CLSCODE[c];if(!g||!code)return null;return{grade:g,dept:s.slice(1,-1)||'',cls:c,code};}
+const classKey=c=>c.grade+'-'+c.code;
+const classLabel=c=>'一二三'[c.grade-1]+c.dept+c.cls;
+function years(){return Object.keys(R.years).map(Number).filter(Boolean).sort((a,b)=>b-a);}
+function classesOf(y){const Y=R.years[y];return Y?Object.values(Y.classes||{}).sort((a,b)=>b.grade-a.grade||a.dept.localeCompare(b.dept)||a.code.localeCompare(b.code)):[];}
+function findClass(y,key){const Y=R.years[y];return Y&&Y.classes&&Y.classes[key]||null;}
+function clsOf(ex,key){return ex&&ex.year&&key?findClass(ex.year,key):null;}
+function examClassKeys(ex){return ex&&Array.isArray(ex.classes)?ex.classes.filter(Boolean):[];}
+function curCls(ex){const ks=examClassKeys(ex);if(!ks.length)return '';return ks.includes(ex.scanCls)?ex.scanCls:ks[0];}
+function labelOfKey(ex,key){const c=clsOf(ex,key);if(c)return classLabel(c);const m=/^(\d)-(\d\d)$/.exec(key||'');return m?('一二三'[m[1]-1]+'年'+(Object.keys(CLSCODE).find(k=>CLSCODE[k]===m[2])||m[2])+'班'):'';}
+function nameOf(ex,seat,key){const c=clsOf(ex,key===undefined?curCls(ex):key);if(!c)return '';const s=(c.students||[]).find(x=>x.seat===seat);return s?s.name:'';}
+function classesTitle(ex){const ks=examClassKeys(ex);if(!ks.length)return '未選班級';const cs=ks.map(k=>clsOf(ex,k));if(cs.every(Boolean)&&cs.every(c=>c.grade===cs[0].grade&&c.dept===cs[0].dept))return '一二三'[cs[0].grade-1]+cs[0].dept+cs.map(c=>c.cls).join('');return ks.map(k=>labelOfKey(ex,k)||'?').join('+');}
+function examTitle(ex){return (ex.year?ex.year+'-'+(ex.sem||'1')+'-':'')+classesTitle(ex)+'-'+(ex.examType||EXAM_TYPES[0])+'-('+(ex.subject||'科目')+')';}
+function resultsOf(ex,key){return results().filter(r=>(r.cls||'')===(key||''));}
+
+// ---------- nav / accent ----------
+const PA={exam:['--c-exam','--c-exam-soft'],scan:['--c-scan','--c-scan-soft'],res:['--c-res','--c-res-soft'],admin:['--c-admin','--c-admin-soft']};
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  const pa=PA[$('#v-'+v).dataset.pa];document.documentElement.style.setProperty('--pa','var('+pa[0]+')');document.documentElement.style.setProperty('--pa-soft','var('+pa[1]+')');
+  if(v==='result')renderResults();if(v==='scan')renderScanTop();if(v==='exam')renderExams();if(v==='admin')renderAdmin();renderGuide();window.scrollTo(0,0);}
+function renderGuide(){const ex=curExam();let step=1;if(ex)step=2;if(ex&&ex.key.filter(Boolean).length)step=3;if(ex&&results().length)step=4;const done=ex&&results().length>=3;
+  $('#guide').hidden=!!done;$('#gstep').textContent='第 '+step+' 步,共 4 步';$('#gbar').style.width=((step-1)/4*100+12)+'%';
+  $$('#gsteps span').forEach(s=>{const n=+s.dataset.s;s.className=n<step?'done':n===step?'cur':'';s.querySelector('em').textContent=n<step?'✓':n;});}
+
+// ---------- exams ----------
+let draft=[];
+function renderExams(){const L=$('#exList');L.innerHTML='';$('#examCount').textContent=S.exams.length+' 份試卷';$('#clearCache').hidden=!(curExam()&&results().length);
+  S.exams.forEach(e=>{const d=document.createElement('div');d.className='exitem'+(e.id===S.cur?' on':'');const set=e.key.filter(Boolean).length;
+    d.innerHTML='<div class="t">'+esc(examTitle(e))+'</div><span class="chip '+(set>=e.n?'ok':'bad')+'">'+(set>=e.n?'答案已設定':(e.n-set)+' 題未設定')+'</span><span class="m">'+e.n+' 題 · 滿分 '+fullScore(e)+' · '+(S.results[e.id]||[]).length+' 張</span><button type="button" class="xdel" title="刪除這份試卷">×</button>';
+    d.onclick=()=>{S.cur=e.id;save();renderExams();};
+    d.querySelector('.xdel').onclick=async ev=>{ev.stopPropagation();const n=(S.results[e.id]||[]).length;if(!await confirmBox('刪除「'+examTitle(e)+'」'+(n?('和它的 '+n+' 筆成績'):'')+'?'))return;S.exams=S.exams.filter(x=>x.id!==e.id);delete S.results[e.id];if(S.cur===e.id)S.cur=S.exams.length?S.exams[0].id:null;save();renderExams();renderGuide();toast('已刪除');};
+    L.appendChild(d);});
+  if(!S.exams.length)L.innerHTML='<div class="empty">還沒有試卷,按右上「＋ 新增試卷」。</div>';
+  const ex=curExam();$('#examForm').hidden=!ex;$('#examStrip').hidden=!!(ex&&ex.key.filter(Boolean).length>=ex.n);
+  if(ex){fillYearSel($('#exYear'),ex.year);$('#exSem').value=ex.sem||defaultSem();clearReq();clsDraft=examClassKeys(ex).slice();clsGrade=clsDraft.length?+clsDraft[0][0]:0;renderClsRow();$('#exSubj').value=ex.subject||'';renderTypeBtns(ex.examType||EXAM_TYPES[0]);
+    $('#exN').value=ex.n;$('#exPts').value=ex.pts||'';segDraft=(ex.segs||[]).map(s=>({...s}));if(!segDraft.length)segDraft=[{from:1,to:ex.n||50,pts:2}];setMode(ex.mode||'equal');draft=ex.key.slice();$('#exKey').value=draft.map(k=>k||'?').join('');renderSheet();renderFname();}}
+// ---------- scoring mode ----------
+let segDraft=[];
+function curMode(){return ($('#exMode .on')||{}).dataset?.m||'equal';}
+function setMode(m){$$('#exMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#modeEqual').hidden=m!=='equal';$('#modeSeg').hidden=m!=='seg';if(m==='seg')renderSegs();renderSheet();renderFname();}
+$$('#exMode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function examN(){return curMode()==='seg'?Math.max(1,Math.min(100,segDraft.length?segDraft[segDraft.length-1].to|0:0)):Math.max(1,Math.min(100,+$('#exN').value||0));}
+function segState(){let expect=1,ok=true,total=0;const rows=$$('#segList .seg');
+  segDraft.forEach((s,i)=>{const bad=!(s.from===expect&&s.to>=s.from&&s.to<=100&&Number(s.pts)>0);if(bad)ok=false;else total+=(s.to-s.from+1)*Number(s.pts);expect=(s.to|0)+1;if(rows[i])rows[i].classList.toggle('bad',bad);});
+  const n=segDraft.length?segDraft[segDraft.length-1].to|0:0;$('#segInfo').textContent=ok?('選擇題共 '+n+' 題、滿分 '+round1(total)+' 分'):'每段要從上一段的下一題開始、不能重疊或跳號,每題分數要大於 0';$('#segInfo').style.color=ok?'':'var(--bad)';}
+function renderSegs(){const w=$('#segList');w.innerHTML='';
+  segDraft.forEach((s,i)=>{const d=document.createElement('div');d.className='seg';d.innerHTML='第 <input type="number" min="1" max="100" inputmode="numeric" data-k="from"> 到 <input type="number" min="1" max="100" inputmode="numeric" data-k="to"> 題,每題 <input type="number" min="0" step="any" inputmode="decimal" data-k="pts"> 分<button type="button" class="x" title="移除這段">×</button>';
+    d.querySelectorAll('input').forEach(inp=>{inp.value=s[inp.dataset.k];
+      inp.oninput=()=>{const v=inp.value.trim();if(v==='')return;s[inp.dataset.k]=inp.dataset.k==='pts'?+v:(+v|0);segState();};
+      inp.onchange=()=>{if(inp.value.trim()==='')inp.value=s[inp.dataset.k];renderSheet();renderFname();};});
+    d.querySelector('.x').onclick=()=>{segDraft.splice(i,1);renderSegs();renderSheet();renderFname();};w.appendChild(d);});
+  segState();}
+$('#segAdd').onclick=()=>{const last=segDraft[segDraft.length-1];const from=last?(last.to|0)+1:1;segDraft.push({from,to:Math.min(100,from+9),pts:1});renderSegs();renderSheet();renderFname();};
+$('#segOk').onclick=()=>{const n=examN();const segs=segDraft.map(s=>({from:s.from|0,to:s.to|0,pts:+s.pts}));if(!segsOk(segs,n)){toast('分段配分有問題,請看紅色那一段');return;}
+  renderSheet();renderFname();const tmp={mode:'seg',segs,n};toast('已套用:'+n+' 題、滿分 '+fullScore(tmp)+' 分,接著設定答案');$('#keySheet').scrollIntoView({behavior:'smooth',block:'start'});};
+function fillYearSel(sel,val){sel.innerHTML='';const ys=years();if(!ys.length){sel.innerHTML='<option value="">(尚無名單)</option>';return;}
+  ys.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y+' 學年度';sel.appendChild(o);});sel.value=val&&R.years[val]?val:ys[0];}
+let clsDraft=[],clsGrade=0;
+function renderClsRow(){const y=+$('#exYear').value||0;const list=classesOf(y);const grades=[...new Set(list.map(c=>c.grade))].sort();
+  if(!grades.includes(clsGrade))clsGrade=grades.includes(3)?3:(grades[0]||0);
+  const gw=$('#gradeBtns');gw.innerHTML='';grades.forEach(g=>{const b=document.createElement('button');b.type='button';b.textContent='一二三'[g-1]+'年級';b.classList.toggle('on',g===clsGrade);b.onclick=()=>{clsGrade=g;renderClsRow();};gw.appendChild(b);});
+  const cw=$('#clsBtns');cw.innerHTML='';const gl=list.filter(c=>c.grade===clsGrade);const depts=new Set(gl.map(c=>c.dept));
+  gl.forEach(c=>{const k=classKey(c);const b=document.createElement('button');b.type='button';b.textContent=(depts.size>1?c.dept:'')+c.cls;b.title=classLabel(c)+' '+(c.students||[]).length+' 位';b.classList.toggle('on',clsDraft.includes(k));
+    b.onclick=()=>{if(clsDraft.includes(k))clsDraft=clsDraft.filter(x=>x!==k);else clsDraft.push(k);clearReq();renderClsRow();renderFname();};cw.appendChild(b);});
+  if(!list.length){gw.innerHTML='<span class="hint" style="margin:0">(這個學年度沒有班級;不用名單也能改)</span>';}
+  const sel=clsDraft.map(k=>{const c=list.find(x=>classKey(x)===k);return c?classLabel(c):'';}).filter(Boolean);
+  $('#clsSum').innerHTML=sel.length?('已選 <b>'+esc(sel.join('、'))+'</b>'):(list.length?'還沒選班級':'');}
+function renderTypeBtns(cur){const w=$('#exType');w.innerHTML='';EXAM_TYPES.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.classList.toggle('on',t===cur);b.onclick=()=>{renderTypeBtns(t);renderFname();};w.appendChild(b);});}
+function formExam(){const y=+$('#exYear').value||null;const classes=clsDraft.filter(Boolean).filter((k,i,arr)=>arr.indexOf(k)===i);
+  return{year:y,sem:$('#exSem').value||'1',classes,subject:$('#exSubj').value.trim(),examType:($('#exType .on')||{}).textContent||EXAM_TYPES[0]};}
+function renderFname(){const f=formExam();$('#fname').textContent=(f.year?f.year+'-'+f.sem+'-':'')+(f.classes.length?classesTitle(f):'班級')+'-'+f.examType+'-('+(f.subject||'科目')+')讀卡成績.xlsx';
+  const tmp={mode:curMode(),segs:segDraft,n:examN(),pts:$('#exPts').value?+$('#exPts').value:''};$('#fnameSub').textContent=tmp.n+' 題 · 滿分 '+fullScore(tmp)+' 分'+(tmp.mode==='equal'&&!tmp.pts?'(每題 '+round1(100/tmp.n)+' 分,總分四捨五入到小數一位)':'');}
+$('#exYear').onchange=()=>{clsDraft=[];renderClsRow();renderFname();};
+$('#exSubj').oninput=()=>{clearReq();renderFname();};$('#exSem').onchange=renderFname;
+function renderSheet(){const n=examN();const sh=$('#keySheet');sh.innerHTML='';const cols=document.createElement('div');cols.className='cols';
+  const half=Math.ceil(n/2);const colA=document.createElement('div'),colB=document.createElement('div');
+  for(let q=1;q<=n;q++){const r=document.createElement('div');r.className='qr'+(draft[q-1]?'':' unset');const qn=document.createElement('span');qn.className='qn';qn.textContent=q+'.';r.appendChild(qn);
+    for(const L of OPT){const o=document.createElement('button');o.type='button';o.className='o'+(draft[q-1]===L?' sel':'');o.textContent=L;o.onclick=()=>{draft[q-1]=draft[q-1]===L?'':L;$('#exKey').value=draft.slice(0,n).map(k=>k||'?').join('');renderSheet();};r.appendChild(o);}
+    (q<=half?colA:colB).appendChild(r);}
+  cols.appendChild(colA);cols.appendChild(colB);sh.appendChild(cols);const set=draft.slice(0,n).filter(Boolean).length;$('#keyCount').textContent=set+'/'+n+' 題已設定';$('#keyCount').className='chip '+(set>=n?'ok':'warn');}
+$('#exN').oninput=()=>{renderSheet();renderFname();};$('#exPts').oninput=renderFname;
+$('#exKey').oninput=()=>{draft=parseKey($('#exKey').value);renderSheet();};
+$('#keyText').onclick=()=>{const w=$('#keyTextWrap');w.hidden=!w.hidden;};
+$('#keyClear').onclick=()=>{draft=[];$('#exKey').value='';renderSheet();};
+$('#newExam').onclick=()=>{const ys=years();const ex={id:uid(),year:ys[0]||null,sem:defaultSem(),classes:[],scanCls:'',subject:'',examType:EXAM_TYPES[0],mode:'equal',segs:[],n:50,pts:'',key:[],created:Date.now()};S.exams.push(ex);S.cur=ex.id;save();renderExams();$('#exSubj').focus();};
+function clearReq(){$$('.req').forEach(e=>e.classList.remove('req'));$('#formErr').hidden=true;}
+function showReq(list){clearReq();const msgs=[];list.forEach(([el,msg])=>{if(el)el.classList.add('req');msgs.push(msg);});$('#formErr').hidden=false;$('#formErr').textContent='還沒填好:'+msgs.join('、');
+  const first=list.find(x=>x[0]);(first?first[0]:$('#formErr')).scrollIntoView({behavior:'smooth',block:'center'});toast('有必要欄位還沒填');}
+async function saveExamForm(strict){const ex=curExam();if(!ex)return false;const mode=curMode();const n=examN();const key=[];for(let q=0;q<n;q++)key.push(draft[q]||'');
+  const f=formExam();const segs=segDraft.map(s=>({from:s.from|0,to:s.to|0,pts:+s.pts}));const miss=key.filter(k=>!k).length;
+  const bad=[];if(!f.subject)bad.push([$('#exSubj'),'科目名稱']);if(years().length&&!f.classes.length)bad.push([$('#clsRow'),'班級']);
+  if(mode==='seg'&&!segsOk(segs,n))bad.push([$('#segList'),'分段配分']);if(strict&&miss)bad.push([$('#keySheet'),'標準答案還有 '+miss+' 題']);
+  if(bad.length){showReq(bad);return false;}clearReq();
+  if(miss){if(!await confirmBox('還有 '+miss+' 題沒設定答案。沒有答案的題目一律給 0 分,仍要儲存嗎?'))return false;}
+  const old=examClassKeys(ex);const gone=old.filter(k=>!f.classes.includes(k));const lost=results().filter(r=>gone.includes(r.cls||'')).length;
+  if(lost){if(!await confirmBox('你移除了 '+gone.map(k=>labelOfKey(ex,k)).join('、')+',這些班已登錄的 '+lost+' 筆成績會一起刪除。確定?'))return false;S.results[ex.id]=results().filter(r=>!gone.includes(r.cls||''));}
+  if(!f.classes.length)results().forEach(r=>r.cls='');
+  Object.assign(ex,f,{mode,segs:mode==='seg'?segs:[],n,pts:$('#exPts').value?+$('#exPts').value:'',key});if(!f.classes.includes(ex.scanCls))ex.scanCls=f.classes[0]||'';
+  save();renderExams();renderGuide();return true;}
+$('#saveExam').onclick=async()=>{if(await saveExamForm())toast('已儲存「'+examTitle(curExam())+'」');};
+$('#goScan').onclick=async()=>{if(!await saveExamForm(true))return;const ex=curExam();toast('已儲存「'+examTitle(ex)+'」,開始讀卡');show('scan');};
+$('#clearCache').onclick=async()=>{const ex=curExam();if(!ex||!results().length)return;if(!await confirmBox('清除「'+examTitle(ex)+'」已讀過的 '+results().length+' 張卡?試卷和標準答案會保留。'))return;S.results[ex.id]=[];save();renderExams();renderGuide();toast('已清除暫存');};
+$('#keyPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('辨識中…');try{const r=await detectFile(f);if(!r.ok){toast(r.error);return;}
+  const n=+$('#exN').value||100;draft=[];for(let q=1;q<=n;q++)draft.push(r.answers[q].value||'');$('#exKey').value=draft.map(k=>k||'?').join('');renderSheet();
+  const miss=draft.filter(a=>!a).length;toast(miss?('已填入,有 '+miss+' 題讀不到,請點選補上'):'已填入 '+n+' 題標準答案');}catch(err){toast('辨識失敗:'+err.message);}};
+
+// ---------- image → detection ----------
+function loadImage(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>{URL.revokeObjectURL(url);res(im);};im.onerror=()=>rej(new Error('無法讀取照片'));im.src=url;});}
+async function detectFile(file){const im=await loadImage(file);const MAX=1600;const sc=Math.min(1,MAX/Math.max(im.naturalWidth,im.naturalHeight));
+  const W=Math.round(im.naturalWidth*sc),H=Math.round(im.naturalHeight*sc);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);return detectCanvas(c);}
+function detectCanvas(c){const W=c.width,H=c.height;const g=c.getContext('2d',{willReadFrequently:true});
+  const d=g.getImageData(0,0,W,H);let r=OMR.detect(d.data,W,H);
+  if(!r.ok&&W>H){for(const rot of [90,-90]){const c2=document.createElement('canvas');c2.width=H;c2.height=W;const g2=c2.getContext('2d',{willReadFrequently:true});g2.translate(H/2,W/2);g2.rotate(rot*Math.PI/180);g2.drawImage(c,-W/2,-H/2);
+      const d2=g2.getImageData(0,0,H,W);const r2=OMR.detect(d2.data,H,W);if(r2.ok){r=r2;r.canvas=c2;break;}}}
+  if(!r.canvas)r.canvas=c;return r;}
+
+// ---------- scan ----------
+let pending=null, queue=[];
+function fillExamSel(sel){sel.innerHTML='';if(!S.exams.length)sel.innerHTML='<option value="">(尚無試卷)</option>';S.exams.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=examTitle(e);if(e.id===S.cur)o.selected=true;sel.appendChild(o);});}
+$('#scanExamSel').onchange=$('#resExamSel').onchange=e=>{S.cur=e.target.value||null;save();renderScanTop();renderResults();};
+function renderClsBtns(w,ex,cur,allowAll,onpick){w.innerHTML='';const ks=examClassKeys(ex);if(allowAll){const b=document.createElement('button');b.type='button';b.textContent='全部';b.classList.toggle('on',!cur);b.onclick=()=>onpick('');w.appendChild(b);}
+  ks.forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=labelOfKey(ex,k)||k;b.classList.toggle('on',k===cur);b.onclick=()=>onpick(k);w.appendChild(b);});}
+const NOTES=['缺考','畫卡錯誤'];
+function setNote(ex,key,seat,note){const arr=results();const i=arr.findIndex(r=>(r.cls||'')===key&&r.seat===seat);
+  if(i>=0){const r=arr[i];if(r.absent){if(r.note===note)arr.splice(i,1);else r.note=note;}else r.note=r.note===note?'':note;}
+  else arr.push({id:uid(),seat,cls:key,absent:true,cardCls:'',cardGrade:'',answers:[],score:0,correct:0,wrong:[],blank:0,multi:0,note,ts:Date.now()});
+  save();renderScanTop();}
+function renderScanTop(){fillExamSel($('#scanExamSel'));const ex=curExam();const ready=ex&&ex.key.filter(Boolean).length;$('#camwrap').classList.toggle('disabled',!ready);
+  const key=curCls(ex);const ks=examClassKeys(ex);$('#scanCls').hidden=!ks.length;if(ks.length)renderClsBtns($('#scanClsBtns'),ex,key,false,k=>{ex.scanCls=k;save();renderScanTop();});
+  const arr=ex?resultsOf(ex,key):[];const scanned=arr.filter(r=>!r.absent);
+  $('#scanCount').textContent='已改 '+scanned.length+' 張'+(ks.length>1?'('+labelOfKey(ex,key)+')':'');$('#scanHint').innerHTML=ready?(CAM?'即時掃描:鏡頭一直開著,卡放進畫面就自動擷取;':'')+'也可以 <u id="pickLink" style="cursor:pointer">一次選多張照片</u>'+(PDFLIB?';PDF 整班一個檔,一頁一張卡,請用彩色掃描':''):'請先到「試卷」設定標準答案';
+  const pl=$('#pickLink');if(pl)pl.onclick=()=>$('#photos').click();
+  const last=scanned.length?scanned.reduce((m,x)=>x.ts>m.ts?x:m):null;$('#lastName').textContent=last?(last.seat+(nameOf(ex,last.seat,key)?' '+nameOf(ex,last.seat,key):'')):'尚未開始';$('#lastScore').textContent=last?last.score:'—';
+  $('#avgScore').textContent=scanned.length?(scanned.reduce((s,x)=>s+x.score,0)/scanned.length).toFixed(1):'—';
+  const rc=$('#recentCard'),rl=$('#recentList');rc.hidden=!arr.length;rl.innerHTML='';
+  if(arr.length){const sorted=arr.slice().sort((p,q)=>q.ts-p.ts);$('#recentInfo').textContent=(ks.length?labelOfKey(ex,key)+' · ':'')+scanned.length+' 張'+(arr.length-scanned.length?' · 無卡 '+(arr.length-scanned.length)+' 人':'');
+    sorted.forEach(r=>{const d=document.createElement('div');d.className='r';const nm=nameOf(ex,r.seat,key);
+      d.innerHTML='<span class="seat">'+esc(r.seat)+'</span><span class="nm">'+esc(nm||'—')+'</span><span class="sc'+(r.absent?' none':'')+'">'+(r.absent?'無卡':r.score)+'</span>';
+      NOTES.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.classList.toggle('on',r.note===n);if(n==='畫卡錯誤')b.classList.add('bad');b.onclick=()=>setNote(ex,key,r.seat,n);d.appendChild(b);});
+      rl.appendChild(d);});}
+  const c=clsOf(ex,key);const uc=$('#unscanCard'),ul=$('#unscanList');ul.innerHTML='';const missing=c?(c.students||[]).filter(s=>!arr.some(r=>r.seat===s.seat)):[];uc.hidden=!c||!missing.length;
+  if(missing.length){$('#unscanInfo').textContent=labelOfKey(ex,key)+' 還有 '+missing.length+' 人';
+    missing.forEach(s=>{const d=document.createElement('div');d.className='r';d.innerHTML='<span class="seat">'+esc(s.seat)+'</span><span class="nm">'+esc(s.name)+'</span><span class="sc none">—</span>';
+      NOTES.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(n==='畫卡錯誤')b.classList.add('bad');b.onclick=()=>setNote(ex,key,s.seat,n);d.appendChild(b);});ul.appendChild(d);});}}
+const isPdf=f=>f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''));
+async function expandPdf(file){const lib=window.pdfjsLib;if(!lib)throw new Error('這個版本不能讀 PDF。請用管理者版,或請影印機掃成 JPEG(每頁一個檔案)。');
+  if(!lib.GlobalWorkerOptions.workerSrc){const w=document.getElementById('pdfWorker');lib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w.textContent],{type:'text/javascript'}));}
+  const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+  for(let p=1;p<=doc.numPages;p++){toast('讀取 PDF 第 '+p+' / '+doc.numPages+' 頁…');const page=await doc.getPage(p);const v0=page.getViewport({scale:1});const sc=1800/Math.max(v0.width,v0.height);const vp=page.getViewport({scale:sc});
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));blob.name=(file.name||'PDF')+' 第'+p+'頁';out.push(blob);page.cleanup();}
+  try{await doc.destroy();}catch(e){}return out;}
+$('#photo').onchange=$('#photos').onchange=$('#pdfIn').onchange=e=>{queue=Array.from(e.target.files);e.target.value='';nextInQueue();};
+$('#errNext').onclick=()=>{$('#scanError').hidden=true;nextInQueue();};
+async function nextInQueue(){const f=queue.shift();if(!f)return;$('#scanError').hidden=true;$('#errNextWrap').hidden=true;
+  if(isPdf(f)){try{toast('打開 PDF…');const pages=await expandPdf(f);queue.unshift(...pages);toast('PDF 共 '+pages.length+' 頁,開始辨識');}catch(err){$('#scanResult').hidden=true;$('#scanError').hidden=false;$('#scanErrMsg').textContent='PDF 讀取失敗:'+err.message;$('#errNextWrap').hidden=!queue.length;return;}return nextInQueue();}toast('辨識中…'+(queue.length?('(還有 '+queue.length+' 張)'):''));
+  try{const r=await detectFile(f);if(!r.ok){$('#scanResult').hidden=true;$('#scanError').hidden=false;$('#scanErrMsg').textContent=(f.name?f.name+':':'')+r.error;$('#errNextWrap').hidden=!queue.length;$('#scanError').scrollIntoView({behavior:'smooth'});return;}showResult(r);}catch(err){$('#scanError').hidden=false;$('#scanErrMsg').textContent=err.message;$('#errNextWrap').hidden=!queue.length;}}
+function grade(ex,ans){let correct=0,raw=0;const wrong=[],blank=[],multi=[];for(let q=1;q<=ex.n;q++){const a=ans[q],k=ex.key[q-1];if(!a){if(a===null)blank.push(q);else multi.push(q);}else if(k&&a===k){correct++;raw+=qpts(ex,q);}else wrong.push(q);}
+  return{correct,score:round1(raw),wrong,blank,multi};}
+function showResult(r){const ex=curExam();const ans=new Array(ex.n+1);for(let q=1;q<=ex.n;q++){const a=r.answers[q];ans[q]=a.value?a.value:(a.filled.length>1?undefined:null);}
+  pending={det:r,ans};$('#rSeat').value=r.header.seat||'';refreshPending();
+  if(S.auto&&pending.warns===0&&(nameOf(ex,$('#rSeat').value.trim().padStart(2,'0'))||!curCls(ex))){doSave(true);return;}
+  if(live.on)livePause();$('#scanResult').hidden=false;$('#scanResult').scrollIntoView({behavior:'smooth'});}
+function refreshPending(){const ex=curExam();const g=grade(ex,pending.ans);pending.g=g;pending.warns=0;$('#rScore').textContent=g.score;$('#rCorrect').textContent=g.correct+' / '+ex.n;
+  const f=$('#rFlags');f.innerHTML='';const add=(t,c)=>{if(c==='warn')pending.warns++;const s=document.createElement('span');s.className='chip '+(c||'');s.style.margin='2px 4px 2px 0';s.textContent=t;f.appendChild(s);};
+  const seat=$('#rSeat').value.trim().padStart(2,'0');const h=pending.det.header;
+  if(!$('#rSeat').value.trim()||seat.length!==2)add('座號讀不到,請手動輸入','warn');
+  const key=curCls(ex);const c=clsOf(ex,key);const nm=nameOf(ex,seat,key);if(nm)add('👤 '+nm+(examClassKeys(ex).length>1?'('+labelOfKey(ex,key)+')':''),'pa');else if(key&&$('#rSeat').value.trim())add('名單裡沒有這個座號','warn');
+  if(c){const cardCls=(h.grade||'?')+' 年級 '+(h.cls||'??')+' 班';if(h.cls&&h.grade&&(h.cls!==c.code||String(h.grade)!==String(c.grade))){const other=examClassKeys(ex).find(k=>{const o=clsOf(ex,k);return o&&o.code===h.cls&&String(o.grade)===String(h.grade);});
+    add('⚠ 卡上塗的是 '+cardCls+',與目前讀卡的 '+labelOfKey(ex,key)+' 不同'+(other?'(像是 '+labelOfKey(ex,other)+' 的卡,請先在上方切換班級)':'')+';登錄會算在 '+labelOfKey(ex,key),'warn');}}
+  if(resultsOf(ex,key).some(x=>x.seat===seat&&!x.absent))add('此座號已有成績,登錄會覆蓋','warn');
+  if(g.blank.length)add('空白:'+g.blank.join(','),'warn');if(g.multi.length)add('塗兩格:'+g.multi.join(','),'warn');
+  if(g.wrong.length)add('錯 '+g.wrong.length+' 題:'+g.wrong.map(q=>q+'('+pending.ans[q]+'→'+(ex.key[q-1]||'?')+')').join(' '),'bad');
+  drawOverlay();renderFix();}
+$('#rSeat').oninput=refreshPending;
+function drawOverlay(){const r=pending.det,ex=curExam(),c=$('#overlay');const src=r.canvas;c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);
+  g.lineWidth=Math.max(2,src.width/500);const hw=r.bw*0.62,hh=r.bh*0.7;
+  for(let q=1;q<=ex.n;q++){const a=r.answers[q],k=ex.key[q-1],v=pending.ans[q];const col=v===undefined||v===null?'#D08A1A':(v===k?'#1E7A4F':'#C03A2B');
+    a.cells.forEach((cell,i)=>{const L=OPT[i];if(L===v||(v===undefined&&a.filled.includes(L))){g.strokeStyle=col;g.strokeRect(cell.x-hw,cell.y-hh,hw*2,hh*2);}
+      if(v!==k&&k&&L===k){g.strokeStyle='#1E7A4F';g.setLineDash([4,3]);g.strokeRect(cell.x-hw,cell.y-hh,hw*2,hh*2);g.setLineDash([]);}});
+    if(v===null){const cell=a.cells[0];g.strokeStyle=col;g.strokeRect(cell.x-hw-6,cell.y-hh-4,(a.cells[4].x-cell.x)+hw*2+12,hh*2+8);}}
+  const hdr=r.header.raw;[hdr.cls[0],hdr.cls[1],hdr.seat[0],hdr.seat[1]].forEach(p=>{p.cells.forEach((cell,i)=>{if(p.filled.includes(String(i))){g.strokeStyle='#2563C9';g.strokeRect(cell.x-hw,cell.y-hh,hw*2,hh*2);}});});}
+function renderFix(){const ex=curExam(),g=$('#fixGrid');g.innerHTML='';for(let q=1;q<=ex.n;q++){const v=pending.ans[q];const d=document.createElement('div');d.className='fix';d.innerHTML='<div><b>'+q+'</b> <span style="color:var(--muted)">正解 '+esc(ex.key[q-1]||'?')+(v===undefined?' · 塗兩格':v===null?' · 空白':'')+'</span></div>';
+    const o=document.createElement('div');o.className='opts';['A','B','C','D','E','—'].forEach(L=>{const b=document.createElement('button');b.type='button';b.textContent=L;const isSel=(L==='—'?(v===null):v===L);if(isSel)b.classList.add('sel');b.onclick=()=>{pending.ans[q]=(L==='—'?null:L);refreshPending();};o.appendChild(b);});d.appendChild(o);g.appendChild(d);}}
+$('#discard').onclick=()=>{pending=null;$('#scanResult').hidden=true;if(live.on)liveResume('已捨棄,請換下一張');nextInQueue();};
+function doSave(auto){if(!pending)return;const ex=curExam();const seat=$('#rSeat').value.trim().padStart(2,'0');if(!$('#rSeat').value.trim()){toast('請輸入座號');$('#rSeat').focus();return;}
+  const key=curCls(ex);const g=pending.g;const h=pending.det.header;const rec={id:uid(),seat,cls:key,cardCls:h.cls||'',cardGrade:h.grade||'',answers:pending.ans.slice(1).map(a=>a===undefined?'*':a===null?'':a),score:g.score,correct:g.correct,wrong:g.wrong,blank:g.blank.length,multi:g.multi.length,note:'',ts:Date.now()};
+  const arr=results();const i=arr.findIndex(x=>x.seat===seat&&(x.cls||'')===key);if(i>=0)arr[i]=rec;else arr.push(rec);save();pending=null;$('#scanResult').hidden=true;renderScanTop();renderGuide();
+  const msg=(auto?'✓ 已自動登錄 ':'已登錄 ')+seat+(nameOf(ex,seat,key)?' '+nameOf(ex,seat,key):'')+':'+g.score+' 分'+(g.wrong.length?'(錯 '+g.wrong.length+' 題)':'');toast(msg);
+  if(live.on){live.lastSeat=seat;liveResume(msg+',請換下一張');}else window.scrollTo({top:0,behavior:'smooth'});nextInQueue();}
+$('#saveResult').onclick=()=>doSave(false);
+if(S.auto===undefined){S.auto=true;}$('#autoSave').checked=!!S.auto;$('#autoSave').onchange=e=>{S.auto=e.target.checked;save();toast(S.auto?'已開啟自動登錄:辨識無異常就直接登錄':'已關閉自動登錄');};
+$('#scanDone').onclick=()=>{const ex=curExam();if(!ex)return;renderScanTop();const key=curCls(ex);const c=clsOf(ex,key);const arr=resultsOf(ex,key);const missing=c?(c.students||[]).filter(s=>!arr.some(r=>r.seat===s.seat)):[];
+  if(missing.length){toast(labelOfKey(ex,key)+' 還有 '+missing.length+' 人沒有成績,請標記缺考或畫卡錯誤');const u=$('#unscanCard');u.scrollIntoView({behavior:'smooth',block:'start'});u.classList.remove('unscan-flash');void u.offsetWidth;u.classList.add('unscan-flash');return;}
+  const ks=examClassKeys(ex);const others=ks.filter(k=>k!==key).filter(k=>{const o=clsOf(ex,k);return o&&(o.students||[]).some(s=>!resultsOf(ex,k).some(r=>r.seat===s.seat));});
+  if(others.length){toast((c?labelOfKey(ex,key)+' 全部讀完;':'')+others.map(k=>labelOfKey(ex,k)).join('、')+' 還有人沒成績,請切換班級');return;}
+  toast('全部讀完,到成績頁匯出 Excel');show('result');};
+// ---------- live camera (即時掃描) ----------
+const live={on:false,stream:null,timer:null,busy:false,okRun:0,last:null,gone:9,wait:false,lastSeat:'',ac:null};
+function liveStat(t,cls){const s=$('#liveStat');s.textContent=t;s.className='lstat '+(cls||'');}
+function liveCount(){const ex=curExam();const key=curCls(ex);const n=ex?resultsOf(ex,key).filter(r=>!r.absent).length:0;$('#liveCnt').textContent='已改 '+n+' 張'+(examClassKeys(ex).length>1?' · '+labelOfKey(ex,key):'');}
+async function liveStart(){const ex=curExam();if(!ex||!ex.key.filter(Boolean).length){toast('請先到「試卷」設定標準答案');return;}
+  if(!CAM){toast('這個環境不能開相機,請用「拍答案卡」');return;}
+  try{live.ac=live.ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  try{live.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});}
+  catch(e){toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'相機沒有開放給這個網頁;請在瀏覽器設定允許相機,或改用「拍答案卡」':'開不了相機:'+(e&&e.message||e));return;}
+  const v=$('#liveVid');v.srcObject=live.stream;try{await v.play();}catch(e){}
+  live.on=true;live.okRun=0;live.gone=9;live.last=null;live.wait=false;live.lastSeat='';$('#live').hidden=false;document.body.style.overflow='hidden';liveCount();liveStat('把整張答案卡放進畫面、拿穩,會自動擷取');liveLoop();}
+function liveStop(){live.on=false;clearTimeout(live.timer);if(live.stream){live.stream.getTracks().forEach(t=>t.stop());live.stream=null;}$('#liveVid').srcObject=null;$('#live').hidden=true;document.body.style.overflow='';renderScanTop();}
+function livePause(){$('#live').hidden=true;document.body.style.overflow='';}
+function liveResume(msg){$('#live').hidden=false;document.body.style.overflow='hidden';liveCount();live.wait=true;live.gone=0;live.okRun=0;liveStat(msg||'請換下一張','ok');}
+function liveFrame(maxW){const v=$('#liveVid');const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;const sc=Math.min(1,maxW/Math.max(vw,vh));const W=Math.round(vw*sc),H=Math.round(vh*sc);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,W,H);return c;}
+function liveFlash(){const f=$('#liveFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');try{if(navigator.vibrate)navigator.vibrate(60);}catch(e){}
+  try{const A=live.ac;if(A){const o=A.createOscillator(),g=A.createGain();o.frequency.value=1250;g.gain.value=0.12;o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+0.12);}}catch(e){}}
+function liveLoop(){if(!live.on)return;clearTimeout(live.timer);live.timer=setTimeout(liveTick,live.wait?350:220);}
+async function liveTick(){if(!live.on)return;if(live.busy||$('#live').hidden){liveLoop();return;}live.busy=true;
+  try{const c=liveFrame(900);if(c){const r=detectCanvas(c);
+    if(!r.ok){live.okRun=0;live.last=null;live.gone++;if(live.wait&&live.gone>=3){live.wait=false;liveStat('請放下一張');}
+      if(!live.wait)liveStat(live.gone>8?'把整張答案卡放進畫面、拿穩,會自動擷取':'再靠近一點、放正、避免反光');}
+    else if(live.wait){if(r.header.seat&&live.lastSeat&&r.header.seat!==live.lastSeat){live.wait=false;live.gone=0;}}
+    if(r.ok&&!live.wait){live.gone=0;const p=r.marks.left[0];const moved=live.last&&(Math.abs(p.x-live.last.x)+Math.abs(p.y-live.last.y))>c.width*0.02;live.last={x:p.x,y:p.y};live.okRun=moved?1:live.okRun+1;
+      if(live.okRun>=2){liveStat('擷取中…','ok');await liveCapture();}else liveStat('看到答案卡了,拿穩…','ok');}}
+  }catch(e){console.error(e);}
+  live.busy=false;liveLoop();}
+async function liveCapture(){const c=liveFrame(1600);if(!c)return;const r=detectCanvas(c);live.okRun=0;live.last=null;
+  if(!r.ok){liveStat('辨識失敗:'+r.error,'bad');return;}
+  liveFlash();live.wait=true;live.gone=0;showResult(r);}
+$('#liveBtn').onclick=liveStart;$('#liveClose').onclick=liveStop;$('#liveSnap').onclick=()=>{live.wait=false;liveCapture();};
+$('#liveBtn').hidden=!CAM;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&live.on)liveStop();});
+if(location.hostname==='localhost')window.__omrTest={showResult,results,buildRows,S,live,unlockRoster,encryptJson,decryptJson,get R(){return R;}};
+
+// ---------- results ----------
+let resFilter='';
+function sortRes(arr,ex){const ks=examClassKeys(ex);return arr.slice().sort((a,b)=>(ks.indexOf(a.cls||'')-ks.indexOf(b.cls||''))||a.seat.localeCompare(b.seat));}
+function renderResults(){fillExamSel($('#resExamSel'));const ex=curExam();const ks=examClassKeys(ex);if(resFilter&&!ks.includes(resFilter))resFilter='';
+  $('#resCls').hidden=ks.length<2;if(ks.length>1)renderClsBtns($('#resClsBtns'),ex,resFilter,true,k=>{resFilter=k;renderResults();});
+  const all=ex?sortRes(results(),ex):[];const arr=resFilter?all.filter(r=>(r.cls||'')===resFilter):all;const sc0=arr.filter(r=>!r.absent);
+  const tb=$('#resTable tbody');tb.innerHTML='';$('#resEmpty').hidden=!!arr.length;
+  arr.forEach(x=>{const tr=document.createElement('tr');const wrong=(x.wrong||[]).join(', ');const note=x.absent?(x.note||'缺考'):[x.note||'',wrong?('錯 '+wrong):'',x.blank?('空白 '+x.blank+' 題'):'',x.multi?('塗兩格 '+x.multi+' 題'):''].filter(Boolean).join(';')||'全對';
+    tr.innerHTML='<td>'+esc(labelOfKey(ex,x.cls)||'—')+'</td><td><b>'+esc(x.seat)+'</b></td><td>'+esc(nameOf(ex,x.seat,x.cls||'')||'—')+'</td><td class="num"><b>'+(x.absent?'—':x.score)+'</b></td><td class="num" style="color:var(--muted)">'+fullScore(ex)+'</td><td class="num">'+(x.absent?'—':x.correct)+'</td><td style="'+(x.note||x.absent?'color:var(--warn);font-weight:700;':'color:var(--muted);')+'white-space:normal;max-width:220px">'+esc(note)+'</td>';
+    tr.onclick=async()=>{if(await confirmBox('刪除 '+(labelOfKey(ex,x.cls)||'')+' 座號 '+x.seat+' 的'+(x.absent?'缺考註記':'成績')+'?')){S.results[S.cur]=results().filter(y=>y.id!==x.id);save();renderResults();}};tb.appendChild(tr);});
+  const rosterN=ks.filter(k=>!resFilter||k===resFilter).reduce((s,k)=>{const c=clsOf(ex,k);return s+(c?(c.students||[]).length:0);},0);
+  if(sc0.length){const sc=sc0.map(x=>x.score);const avg=sc.reduce((a,b)=>a+b,0)/sc.length;$('#stats').innerHTML='→ '+esc(resFilter?labelOfKey(ex,resFilter):examTitle(ex))+' · 滿分 <b>'+fullScore(ex)+'</b> · 共 <b>'+sc0.length+'</b> 人 · 平均 <b>'+avg.toFixed(1)+'</b> · 最高 '+Math.max(...sc)+' · 最低 '+Math.min(...sc)+(arr.length-sc0.length?' · 無卡 '+(arr.length-sc0.length)+' 人':'')+(rosterN?' · 名單 '+rosterN+' 人':'');}else $('#stats').textContent=arr.length?'→ 只有缺考註記,還沒有成績':'→ 還沒有成績';
+  const it=$('#itemTable tbody');it.innerHTML='';if(ex&&sc0.length){for(let q=1;q<=ex.n;q++){const k=ex.key[q-1];let cc=0;const cnt={};sc0.forEach(x=>{const a=x.answers[q-1];if(a===k)cc++;else if(a&&a!=='*')cnt[a]=(cnt[a]||0)+1;});
+      const pct=Math.round(100*cc/sc0.length);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];const cls=pct<50?'low':pct<75?'mid':'';
+      const tr=document.createElement('tr');tr.innerHTML='<td>'+q+'</td><td>'+esc(k||'?')+'</td><td class="num">'+pct+'%</td><td><div class="bar"><i class="'+cls+'" style="width:'+pct+'%"></i></div></td><td style="color:var(--muted)">'+(top?esc(top[0])+'('+top[1]+'人)':'')+'</td>';it.appendChild(tr);}}}
+$('#clearRes').onclick=async()=>{const ex=curExam();if(!ex||!results().length)return;if(await confirmBox('清空「'+examTitle(ex)+'」的全部 '+results().length+' 筆成績?')){S.results[ex.id]=[];save();renderResults();}};
+
+// ---------- export ----------
+function spread(ex,vals){const out=[];for(let q=1;q<=ex.n;q++){if(q>1&&(q-1)%5===0)out.push('');out.push(vals(q));}return out;}
+function sheetRows(ex,key,arr){const full=fullScore(ex);const rows=[];
+  rows.push(['滿分',full,'','','標準答案'].concat(spread(ex,q=>ex.key[q-1]||'')));
+  rows.push(['班級','座號','姓名','分數','註記'].concat(spread(ex,q=>q)));
+  arr.forEach(x=>rows.push([labelOfKey(ex,x.cls)||'',x.seat,nameOf(ex,x.seat,x.cls||''),x.absent?'':x.score,x.absent?(x.note||'缺考'):(x.note||'')].concat(spread(ex,q=>x.absent?'':(x.answers[q-1]||'')))));
+  return rows;}
+function buildRows(){const ex=curExam();const all=sortRes(results(),ex);const ks=examClassKeys(ex);const groups=ks.length?ks.map(k=>[k,all.filter(r=>(r.cls||'')===k)]).filter(g=>g[1].length):[['',all]];
+  const sheets=groups.map(([k,arr])=>({name:(labelOfKey(ex,k)||'成績').slice(0,31),rows:sheetRows(ex,k,arr)}));
+  const sc0=all.filter(r=>!r.absent);const item=[['題號','正解','答對人數','答對率%','選A','選B','選C','選D','選E','空白']];for(let q=1;q<=ex.n;q++){const k=ex.key[q-1];let cc=0;const cnt={A:0,B:0,C:0,D:0,E:0,'':0};sc0.forEach(x=>{const a=x.answers[q-1]||'';if(a===k)cc++;if(a in cnt)cnt[a]++;});item.push([q,k||'',cc,sc0.length?Math.round(100*cc/sc0.length):0,cnt.A,cnt.B,cnt.C,cnt.D,cnt.E,cnt['']]);}
+  sheets.push({name:'各題分析',rows:item});const rows=sheets[0].rows.concat.apply([],groups.slice(1).map(([k,arr])=>[[]].concat(sheetRows(ex,k,arr))));
+  return{rows,sheets,ex};}
+$('#exportXlsx').onclick=async()=>{const ex=curExam();if(!ex||!results().length){toast('沒有成績可匯出');return;}const{sheets}=buildRows();
+  const fname=(examTitle(ex)+'讀卡成績').replace(/[\\/:*?"<>|]/g,'_')+'.xlsx';const buf=MiniXLSX.write(sheets);
+  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:fname,data:buf.slice(0)});toast('已匯出 '+fname);return;}}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited'))return;}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/octet-stream'}));a.download=fname;document.body.appendChild(a);a.click();a.remove();toast('已匯出 '+fname);return;}catch(e){}
+  showCsv();};
+function showCsv(){const{rows}=buildRows();const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');$('#csvBox').value=csv;$('#exportFallback').hidden=false;return csv;}
+$('#copyCsv').onclick=()=>{if(!curExam()||!results().length){toast('沒有成績');return;}const csv=showCsv();const t=$('#csvBox');t.select();try{navigator.clipboard.writeText(csv).then(()=>toast('已複製 CSV'),()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}};
+
+// ---------- admin ----------
+let adminYear=null, pv=null;
+function renderAdmin(){const ys=years();if(!adminYear||!R.years[adminYear])adminYear=ys[0]||null;
+  const w=$('#years');w.innerHTML='';ys.forEach(y=>{const b=document.createElement('button');b.type='button';b.textContent=y+' 學年度';b.classList.toggle('on',y===adminYear);b.onclick=()=>{adminYear=y;renderAdmin();};w.appendChild(b);});
+  if(!ys.length)w.innerHTML='<span class="hint">還沒有任何學年度,先在下方新增。</span>';
+  $('#saveYear').textContent=adminYear||'—';$('#offYear').textContent=$('#offYear2').textContent=adminYear||'—';$('#exportOffline').disabled=!adminYear||!classesOf(adminYear).length;
+  $('#saveBtn').disabled=!(pv&&pv.rows.some(r=>!r.err))||!adminYear;renderClasses();}
+// ---------- offline bundle ----------
+function snapshotSource(){const root=document.documentElement.cloneNode(true);root.querySelectorAll('#toast,#modal').forEach(e=>e.classList.remove('on'));root.querySelectorAll('.req').forEach(e=>e.classList.remove('req'));
+  root.querySelectorAll('#live,#pwCard').forEach(e=>{e.hidden=true;});root.querySelectorAll('#exList,#clsBtns,#gradeBtns,#clsSum,#exType,#segList,#keySheet,#recentList,#unscanList,#resTable tbody,#itemTable tbody,#years,#classArea,#pvBody,#detailBody,#rFlags,#fixGrid,#scanClsBtns,#resClsBtns').forEach(e=>e.innerHTML='');
+  return '<!DOCTYPE html>\n'+root.outerHTML;}
+async function pageSource(){if(MASTER)return snapshotSource();for(const u of ['offline.html',location.href]){try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('id="rosterEmbed"'))return t;}}catch(e){}}return null;}
+const stripPdf=s=>s.replace(/<script[^>]*id="pdfLib"[\s\S]*?<\/script>\s*/,'').replace(/<script[^>]*id="pdfWorker"[\s\S]*?<\/script>\s*/,'');
+function bodyInner(src){let s=src;const i=s.toLowerCase().indexOf('<!doctype');if(i>=0){const b=s.indexOf('<body>');const e=s.lastIndexOf('</body>');if(b>=0&&e>b)s=s.slice(b+6,e);}return s;}
+function buildOnline(src){let s=stripPdf(bodyInner(src));s=s.replace(/<script type="application\/json" id="rosterEmbed">[\s\S]*?<\/script>/,'<script type="application/json" id="rosterEmbed">null<\/script>');return s.trim()+'\n';}
+async function saveFile(fname,data,type){try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:fname,data});toast('已匯出 '+fname);return true;}}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited'))return false;}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=fname;document.body.appendChild(a);a.click();a.remove();toast('已匯出 '+fname);return true;}catch(e){toast('這個環境無法下載');return false;}}
+$('#exportOnline').onclick=async()=>{const src=await pageSource();if(!src){toast('讀不到原始碼');return;}await saveFile('拍卡改卷 V'+VERSION+'.html',buildOnline(src),'text/html');};
+function wrapDoc(s,extraHead){return '<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'+(extraHead||'')+'</head><body>\n'+s+'\n</body></html>';}
+const GH_HEAD='<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="拍卡改卷"><meta name="theme-color" content="#ffffff">';
+function putEmbed(src,embedObj){const embed=JSON.stringify(embedObj).replace(/</g,'\\u003c');return stripPdf(bodyInner(src)).replace(/<script type="application\/json" id="rosterEmbed">[\s\S]*?<\/script>/,'<script type="application/json" id="rosterEmbed">'+embed+'<\/script>');}
+function buildOffline(y,src){return wrapDoc(putEmbed(src,{year:y,years:{[y]:R.years[y]},made:Date.now()}));}
+async function buildGithub(y,src,pw){const enc=await encryptJson({[y]:R.years[y]},pw);return wrapDoc(putEmbed(src,{year:y,enc,made:Date.now()}),GH_HEAD);}
+try{$('#ghPw').value=localStorage.getItem('omr-gh-pw')||'';}catch(e){}
+$('#exportGithub').onclick=async()=>{const y=adminYear;const pw=$('#ghPw').value.trim();if(!y||!classesOf(y).length){toast('這個學年度沒有名單');return;}if(pw.length<4){toast('名單密碼至少 4 個字');$('#ghPw').focus();return;}
+  if(!(crypto&&crypto.subtle)){toast('這個環境不支援加密,請用 Chrome 或 Edge 開管理者版');return;}try{localStorage.setItem('omr-gh-pw',pw);}catch(e){}toast('加密打包中…');
+  const src=await pageSource();if(!src){toast('讀不到網頁原始碼,無法打包');return;}await saveFile('index.html',await buildGithub(y,src,pw),'text/html');};
+$('#exportOffline').onclick=async()=>{const y=adminYear;if(!y||!classesOf(y).length){toast('這個學年度沒有名單');return;}toast('打包中…');
+  const src=await pageSource();if(!src){toast('讀不到網頁原始碼,無法打包');return;}const html=buildOffline(y,src);const fname='拍卡改卷(離線版) '+y+'學年度.html';
+  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:fname,data:html});toast('已匯出 '+fname);return;}}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited'))return;}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=fname;document.body.appendChild(a);a.click();a.remove();toast('已匯出 '+fname);}catch(e){toast('這個環境無法下載');}};
+$('#addYear').onclick=()=>{const n=parseInt($('#newYear').value,10);if(!n||n<100||n>200){toast('請輸入學年度數字,例如 115');return;}if(!R.years[n])R.years[n]={classes:{}};adminYear=n;$('#newYear').value='';renderAdmin();toast(n+' 學年度已建立,貼入名單後儲存才會上傳');};
+function splitLine(l){return l.includes('\t')?l.split('\t'):l.split(/[,，]/);}
+$('#pasteClear').onclick=()=>{$('#paste').value='';pv=null;$('#pvCard').hidden=true;renderAdmin();};
+$('#pastePreview').onclick=()=>{const order=$('#colOrder').value.split(',');const lines=$('#paste').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const rows=[];let err=0;const classes=new Set();
+  lines.forEach((l,i)=>{if(i===0&&/姓名|座號|班級/.test(l))return;const cells=splitLine(l).map(s=>s.trim());const r={line:i+1};order.forEach((k,j)=>r[k]=cells[j]||'');
+    const c=parseClass(r.cls);const seat=String(r.seat||'').replace(/\D/g,'');
+    if(!c||!seat||!r.name){r.err=!c?'班級看不懂':!seat?'座號缺':'姓名缺';err++;}else{r.c=c;r.seat2=seat.padStart(2,'0');classes.add(classKey(c));}
+    rows.push(r);});
+  pv={rows,err};$('#pvCard').hidden=false;$('#pvN').textContent=rows.length-err;$('#pvC').textContent=classes.size;$('#pvE').textContent=err;$('#pvErrK').hidden=!err;
+  const tb=$('#pvBody');tb.innerHTML='';rows.forEach(r=>{const tr=document.createElement('tr');if(r.err)tr.className='err';
+    tr.innerHTML='<td>'+r.line+'</td><td>'+esc(r.sid||'')+'</td><td>'+esc(r.cls)+'</td><td>'+(r.c?r.c.grade:'')+'</td><td>'+(r.c?r.c.code:'')+'</td><td>'+esc(r.err?r.seat:r.seat2)+'</td><td>'+esc(r.name)+'</td><td>'+(r.err?'<span class="chip bad">'+r.err+'</span>':'<span class="chip ok">OK</span>')+'</td>';tb.appendChild(tr);});
+  renderAdmin();$('#pvCard').scrollIntoView({behavior:'smooth',block:'start'});};
+async function writeYear(y){const Y=R.years[y];if(!db){cacheRoster();toast(MASTER?'已存在這台電腦(管理者版)。線上名單請到線上版的管理分頁貼。':'目前沒有連上 Claude 資料庫,只存在這台裝置');return MASTER;}
+  try{await db.doc('roster/'+y).set({year:y,classes:Y.classes,updated:Date.now()});cacheRoster();return true;}catch(e){toast('上傳失敗:'+(e&&e.message||e));return false;}}
+$('#saveBtn').onclick=async()=>{if(!adminYear||!pv)return;const mode=$('#pasteMode').value;const Y=R.years[adminYear];const good=pv.rows.filter(r=>!r.err);
+  if(mode==='replace'){if(Object.keys(Y.classes).length&&!(await confirmBox('會清掉 '+adminYear+' 學年度原本的全部名單,再放入這次貼的 '+good.length+' 位。確定?')))return;Y.classes={};}
+  else{new Set(good.map(r=>classKey(r.c))).forEach(k=>{if(Y.classes[k])Y.classes[k].students=[];});}
+  good.forEach(r=>{const k=classKey(r.c);if(!Y.classes[k])Y.classes[k]={grade:r.c.grade,dept:r.c.dept,cls:r.c.cls,code:r.c.code,students:[]};const arr=Y.classes[k].students;const ix=arr.findIndex(s=>s.seat===r.seat2);const st={seat:r.seat2,sid:r.sid||'',name:r.name};if(ix>=0)arr[ix]=st;else arr.push(st);});
+  Object.values(Y.classes).forEach(c=>c.students.sort((a,b)=>a.seat.localeCompare(b.seat)));
+  $('#saveBtn').disabled=true;const ok=await writeYear(adminYear);pv=null;$('#pvCard').hidden=true;$('#paste').value='';renderAdmin();if(ok)toast('已儲存並上傳 '+good.length+' 位學生');};
+function renderClasses(){const area=$('#classArea');area.innerHTML='';$('#detailCard').hidden=true;const list=adminYear?classesOf(adminYear):[];
+  if(!list.length){area.innerHTML='<div class="empty">'+(adminYear?adminYear+' 學年度還沒有名單,請在上方貼入。':'先新增一個學年度。')+'</div>';$('#curInfo').textContent='';return;}
+  const total=list.reduce((s,c)=>s+(c.students||[]).length,0);$('#curInfo').textContent=adminYear+' 學年度 · '+list.length+' 班 · '+total+' 位';
+  [3,2,1].forEach(g=>{const gl=list.filter(c=>c.grade===g);if(!gl.length)return;const h=document.createElement('div');h.className='gradehead';h.textContent='一二三'[g-1]+'年級(卡上年級塗 '+g+')';area.appendChild(h);
+    const grid=document.createElement('div');grid.className='cgrid';gl.forEach(c=>{const d=document.createElement('div');d.className='cls';d.innerHTML='<div class="n">'+esc(classLabel(c))+'</div><div class="m">班級代碼 <code>'+c.code+'</code></div><div class="cnt">'+(c.students||[]).length+'<small>位</small></div>';
+      d.onclick=()=>{$$('.cls').forEach(x=>x.classList.remove('on'));d.classList.add('on');showDetail(c);};grid.appendChild(d);});area.appendChild(grid);});}
+function showDetail(c){$('#detailCard').hidden=false;$('#detailTitle').textContent=classLabel(c)+'(年級 '+c.grade+'、班級代碼 '+c.code+')';const tb=$('#detailBody');tb.innerHTML='';(c.students||[]).forEach(s=>{const tr=document.createElement('tr');tr.innerHTML='<td><b>'+esc(s.seat)+'</b></td><td>'+esc(s.sid)+'</td><td>'+esc(s.name)+'</td>';tb.appendChild(tr);});$('#detailCard').scrollIntoView({behavior:'smooth',block:'nearest'});}
+$('#delYear').onclick=async()=>{if(!adminYear)return;if(!(await confirmBox('刪除 '+adminYear+' 學年度的全部名單?老師端就選不到這個學年度了。')))return;const y=adminYear;delete R.years[y];adminYear=null;
+  if(db){try{await db.doc('roster/'+y).delete();}catch(e){toast('刪除失敗:'+(e&&e.message||e));}}cacheRoster();renderAdmin();toast('已刪除 '+y+' 學年度');};
+
+// ---------- Claude runtime: who am I, roster from db ----------
+function setWho(txt,av){$('#whoTxt').textContent=txt;let a=$('#who .av');if(av){if(!a){a=document.createElement('div');a.className='av';$('#who').appendChild(a);}a.textContent=av;}else if(a)a.remove();}
+function note(msg){const n=$('#netnote');n.hidden=!msg;n.textContent=msg||'';}
+async function boot(){
+  if(MASTER){setWho('管理者版 v'+VERSION+' · 可讀 PDF','管');$('#who .av').classList.add('master');$('.tabs .admintab').hidden=false;$('#masterCard').hidden=false;$('#verTxt').textContent=VERSION;$('#photos').accept='image/*,application/pdf';$('#pdfBtn').hidden=false;return;}
+  if(GITHUB){setWho('網頁版 · 名單已上鎖','🔒');$('.tabs .admintab').hidden=true;$('#pwCard').hidden=false;
+    $('#pwBtn').onclick=()=>unlockRoster($('#pwIn').value.trim(),false);$('#pwIn').onkeydown=e=>{if(e.key==='Enter')$('#pwBtn').click();};
+    let pw='';try{pw=localStorage.getItem(PWKEY)||'';}catch(e){}if(pw)await unlockRoster(pw,true);return;}
+  if(EMBED){setWho('離線版 · '+EMBED.year+' 學年度名單');$('.tabs .admintab').hidden=true;return;}
+  const use=window.claude&&window.claude.use;
+  if(!use){setWho(years().length?'離線 · 使用上次下載的名單':'離線 · 沒有名單');if(!years().length)note('沒有連到 Claude,名單無法取得;仍可建立試卷改卷,只是不會對到姓名。');return;}
+  try{user=await window.claude.use('user');}catch(e){user=null;}
+  isOwner=user?((await user.isOwner())||false):false;
+  $('.tabs .admintab').hidden=!isOwner;setWho(isOwner?'管理者':'老師',isOwner?'管':'師');
+  try{db=await window.claude.use('db');}catch(e){db=null;}
+  if(!db){setWho(isOwner?'管理者 · 資料庫未連線':'老師 · 名單未連線');note(years().length?'目前連不到名單資料庫,先用這台裝置上次下載的名單。':'目前連不到名單資料庫;仍可改卷,只是不會對到姓名。');return;}
+  let timer=setTimeout(()=>{if(!dbReady)note(years().length?'名單還沒更新到最新,先用這台裝置上次下載的。':'名單讀取中…若一直沒出現,請確認網路並重新整理。');},10000);
+  db.collection('roster').onSnapshot(snap=>{const yrs={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.year)yrs[v.year]={classes:v.classes||{}};});
+    if(!snap.metadata.fromCache){dbReady=true;clearTimeout(timer);note('');}
+    if(Object.keys(yrs).length||dbReady){R.years=yrs;cacheRoster();}
+    const v=$$('.tabs button').find(b=>b.classList.contains('on'));if(v)show(v.dataset.v);},
+    err=>{clearTimeout(timer);note('名單資料庫發生問題('+err.code+'),先用這台裝置上次下載的名單。');});
+}
+// ---------- init ----------
+if(!S.cur&&S.exams.length)S.cur=S.exams[0].id;
+show('exam');
+boot();
+})();
+</script>
+
+</body></html>
